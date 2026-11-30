@@ -1,88 +1,38 @@
-# Log Analytics and KQL
+# Azure Log Analytics and KQL
 
 ## What is Log Analytics?
 
-**Azure Log Analytics** is a service used to collect, store, query, and analyze log data in a **Log Analytics workspace**.
+Azure Log Analytics is a tool within Azure Monitor used to query, analyze, and troubleshoot log data stored in a Log Analytics workspace using Kusto Query Language (KQL).
 
-```text
-Azure Resources
-      │
-      ▼
-Log Data
-      │
-      ▼
-Log Analytics Workspace
-      │
-      ▼
-     KQL
-      │
-      ▼
-Query Results
+## Log Analytics Workspace
+
+A Log Analytics workspace is a centralized location where monitoring data from multiple Azure resources is stored and analyzed.
+
+```mermaid
+flowchart TD
+    A[Azure Virtual Machines] --> D[Log Analytics Workspace]
+    B[Azure Storage] --> D
+    C[Azure Activity Logs] --> D
+    D --> E[KQL Queries]
+    E --> F[Query Results]
+    E --> G[Alerts and Dashboards]
 ```
 
----
+## Benefits of Log Analytics
 
-# Log Analytics Workspace
-
-A **Log Analytics workspace** is a centralized location where monitoring logs are stored and analyzed.
-
-A single workspace can receive logs from multiple Azure resources.
-
-```text
-VM ─────────────┐
-                │
-Storage ────────┤
-                ▼
-App Service ───► Log Analytics Workspace
-                │
-                ▼
-               KQL
-```
+- Centralized log management
+- Infrastructure and application troubleshooting
+- Performance monitoring
+- Security and activity investigation
+- Log-based alerts and reporting
 
 ---
 
-# Why Use Log Analytics?
+## What is KQL?
 
-Log Analytics helps administrators:
+Kusto Query Language (KQL) is a query language used to search, filter, aggregate, and analyze data in Azure Monitor Logs.
 
-- Search large amounts of log data
-- Troubleshoot Azure resources
-- Analyze application errors
-- Investigate resource activity
-- Identify performance problems
-- Create log-based alerts
-- Build monitoring queries
-
----
-
-# KQL
-
-**Kusto Query Language (KQL)** is the query language used to analyze data in Azure Monitor Logs.
-
-KQL is designed for:
-
-- Filtering
-- Searching
-- Sorting
-- Selecting columns
-- Aggregating data
-- Grouping data
-- Time-based analysis
-
-Example:
-
-```kql
-AzureActivity
-| take 10
-```
-
-This returns 10 records from the `AzureActivity` table.
-
----
-
-# KQL Query Structure
-
-A basic KQL query starts with a table and then uses operators.
+### Query Structure
 
 ```kql
 TableName
@@ -94,179 +44,108 @@ Example:
 
 ```kql
 AzureActivity
-| where ActivityStatus == "Succeeded"
+| where ActivityStatusValue =~ "Success"
 | take 10
 ```
 
-The pipe character `|` passes the result of one operation to the next operation.
+The pipe (`|`) passes the output of one operation to the next operation.
 
 ---
 
-# Common KQL Operators
+## Common KQL Operators
 
 | Operator | Purpose |
 |---|---|
-| `where` | Filter records |
-| `project` | Select columns |
-| `extend` | Create calculated columns |
-| `summarize` | Aggregate data |
-| `sort` | Sort results |
-| `take` | Return a limited number of records |
-| `top` | Return top records |
-| `count` | Count records |
-| `distinct` | Return unique values |
-| `render` | Create visualizations |
+| `where` | Filters records |
+| `project` | Selects specific columns |
+| `take` | Returns a limited number of records |
+| `sort` | Sorts query results |
+| `top` | Returns top records |
+| `count` | Counts records |
+| `summarize` | Aggregates and groups data |
+| `distinct` | Returns unique values |
+| `extend` | Creates calculated columns |
+| `render` | Creates visualizations |
 
 ---
 
-# where
+## KQL Operators with Examples
 
-The `where` operator filters records based on a condition.
+### 1. where
 
-Example:
-
-```kql
-AzureActivity
-| where ActivityStatus == "Succeeded"
-```
-
-Another example:
+Filters records based on a condition.
 
 ```kql
 AzureActivity
-| where ActivityStatus == "Failed"
+| where ActivityStatusValue =~ "Failure"
 ```
 
----
+### 2. project
 
-# project
-
-The `project` operator selects the columns you want to display.
-
-Example:
+Displays only the selected columns.
 
 ```kql
 AzureActivity
-| project TimeGenerated, OperationNameValue, ActivityStatus
+| project TimeGenerated, OperationNameValue, ActivityStatusValue
 ```
 
-This returns only the selected columns.
+### 3. take
 
----
-
-# take
-
-The `take` operator returns a specified number of records.
-
-Example:
+Returns up to the specified number of records.
 
 ```kql
 AzureActivity
 | take 10
 ```
 
-Returns 10 records.
+### 4. sort
 
----
-
-# sort
-
-The `sort` operator sorts query results.
-
-Example:
+Sorts records in ascending or descending order.
 
 ```kql
 AzureActivity
 | sort by TimeGenerated desc
 ```
 
-This displays the newest records first.
+### 5. top
 
----
-
-# top
-
-The `top` operator returns the top records based on a specified column.
-
-Example:
+Returns the top records based on a specified column.
 
 ```kql
 AzureActivity
 | top 10 by TimeGenerated desc
 ```
 
----
+### 6. count
 
-# count
-
-The `count` operator counts records.
-
-Example:
+Counts the total number of records.
 
 ```kql
 AzureActivity
 | count
 ```
 
-Example result:
+### 7. summarize
 
-```text
-Count
------
-1250
-```
-
----
-
-# summarize
-
-The `summarize` operator performs aggregations.
-
-Example:
+Aggregates and groups records.
 
 ```kql
 AzureActivity
-| summarize count()
+| summarize Total = count() by ActivityStatusValue
 ```
 
-You can also group results.
+### 8. distinct
 
-```kql
-AzureActivity
-| summarize count() by ActivityStatus
-```
-
-Example:
-
-```text
-ActivityStatus    Count
---------------    -----
-Succeeded         1100
-Failed             150
-```
-
----
-
-# distinct
-
-The `distinct` operator returns unique values.
-
-Example:
+Returns unique values from a column.
 
 ```kql
 AzureActivity
 | distinct ResourceGroup
 ```
 
-This can help identify the resource groups represented in the log data.
+### 9. extend
 
----
-
-# extend
-
-The `extend` operator creates a calculated column.
-
-Example:
+Creates a new calculated column.
 
 ```kql
 AzureActivity
@@ -274,358 +153,194 @@ AzureActivity
 | project TimeGenerated, Operation
 ```
 
+### 10. render
+
+Displays query results as a visualization.
+
+```kql
+AzureActivity
+| summarize Total = count() by ActivityStatusValue
+| render piechart
+```
+
 ---
 
-# Time-Based Queries
+## Time-Based Queries
 
-KQL can filter data based on time.
-
-Example:
+The `ago()` function filters records based on a relative time period.
 
 ```kql
 AzureActivity
 | where TimeGenerated > ago(1h)
 ```
 
-This returns activity from the last hour.
-
-Other examples:
-
-```kql
-ago(30m)
-ago(6h)
-ago(1d)
-ago(7d)
-```
+| Function | Time Period |
+|---|---|
+| `ago(30m)` | Last 30 minutes |
+| `ago(1h)` | Last 1 hour |
+| `ago(6h)` | Last 6 hours |
+| `ago(1d)` | Last 24 hours |
+| `ago(7d)` | Last 7 days |
 
 ---
 
-# Searching Logs
+## Searching and Filtering Logs
 
-You can search for specific text using `contains`.
-
-Example:
+### Search for Delete Operations
 
 ```kql
 AzureActivity
-| where OperationNameValue contains "Delete"
+| where OperationNameValue contains "delete"
 ```
 
-This can help find deletion-related operations.
-
----
-
-# Combining Conditions
-
-Multiple conditions can be combined using `and` and `or`.
-
-Example:
+### Combine Multiple Conditions
 
 ```kql
 AzureActivity
-| where ActivityStatus == "Failed"
+| where ActivityStatusValue =~ "Failure"
 | where TimeGenerated > ago(24h)
 ```
 
-Or:
+### Group Activities by Resource Group
 
 ```kql
 AzureActivity
-| where ActivityStatus == "Failed"
-    or ActivityStatus == "Canceled"
+| summarize Total = count() by ResourceGroup
+| sort by Total desc
 ```
 
 ---
 
-# Log Tables
+## Common Log Analytics Tables
 
-Log Analytics stores different types of data in different tables.
+| Table | Description |
+|---|---|
+| `AzureActivity` | Azure resource management activities |
+| `Heartbeat` | Monitoring agent heartbeat records |
+| `Perf` | CPU, memory, and performance counters |
+| `Syslog` | Linux operating system logs |
+| `Event` | Windows event logs |
+| `AzureDiagnostics` | Resource diagnostic logs |
+| `SigninLogs` | Microsoft Entra ID sign-in logs |
+| `AuditLogs` | Microsoft Entra ID audit logs |
+| `ContainerLogV2` | Kubernetes container logs |
 
-Examples include:
-
-```text
-AzureActivity
-Heartbeat
-Perf
-Syslog
-```
-
-The available tables depend on the data sources configured for the workspace.
-
----
-
-# AzureActivity
-
-The `AzureActivity` table contains Azure Activity Log data.
-
-Example query:
-
-```kql
-AzureActivity
-| take 10
-```
-
-You can investigate administrative operations such as:
-
-```text
-Create
-Update
-Delete
-Start
-Stop
-```
+> **Note:** Available tables depend on the configured data sources, diagnostic settings, and data collection rules.
 
 ---
 
-# Heartbeat
-
-The `Heartbeat` table can be used to determine whether monitored agents are reporting data.
-
-Example:
-
-```kql
-Heartbeat
-| take 10
-```
-
-You can use it to investigate whether monitored machines are communicating with Azure Monitor.
-
----
-
-# Perf
-
-The `Perf` table can contain performance data collected from monitored machines.
-
-Example:
-
-```kql
-Perf
-| take 10
-```
-
-Performance data can include information such as CPU and memory counters depending on the configured data collection.
-
----
-
-# KQL Query Example: Failed Activities
-
-```kql
-AzureActivity
-| where ActivityStatus == "Failed"
-| project TimeGenerated, OperationNameValue, ResourceGroup
-| sort by TimeGenerated desc
-```
-
-This query:
-
-1. Filters failed activities.
-2. Selects relevant columns.
-3. Sorts the results by time.
-
----
-
-# KQL Query Example: Recent Activities
-
-```kql
-AzureActivity
-| where TimeGenerated > ago(1h)
-| project TimeGenerated, OperationNameValue, ActivityStatus
-| sort by TimeGenerated desc
-```
-
-This shows recent Azure activity from the last hour.
-
----
-
-# KQL Query Example: Activity Count
-
-```kql
-AzureActivity
-| summarize count() by ActivityStatus
-```
-
-This groups activities by status and counts them.
-
----
-
-# KQL Query Example: Activities by Resource Group
-
-```kql
-AzureActivity
-| summarize count() by ResourceGroup
-| sort by count_ desc
-```
-
-This shows the number of activities for each resource group.
-
----
-
-# Log Analytics and Azure Monitor
-
-Log Analytics is part of the Azure Monitor ecosystem.
-
-```text
-Azure Monitor
-      │
-      ├── Metrics
-      │
-      ├── Logs
-      │     │
-      │     ▼
-      │  Log Analytics
-      │     │
-      │     ▼
-      │    KQL
-      │
-      ├── Alerts
-      └── Insights
-```
-
----
-
-# Practical Lab
-
-## Lab: Query Azure Activity Logs Using Log Analytics and KQL
+## Practical Lab
 
 ### Objective
 
-Create a Log Analytics workspace, send Activity Log data to it, and use KQL to analyze Azure activity.
+Create a Log Analytics workspace, collect Azure Activity Logs, and analyze them using KQL.
 
----
+### Step 1: Create a Log Analytics Workspace
 
-## Step 1: Create a Log Analytics Workspace
-
-1. Open **Azure Portal**.
+1. Open the Azure Portal.
 2. Search for **Log Analytics workspaces**.
 3. Select **Create**.
-4. Select your subscription.
-5. Select or create a resource group.
-6. Enter a workspace name.
+4. Configure the following details:
 
-Example:
+| Configuration | Value |
+|---|---|
+| Subscription | Select your subscription |
+| Resource Group | rg-monitoring |
+| Workspace Name | law-demo |
+| Region | Central India |
 
-```text
-law-demo
-```
+5. Select **Review + create**.
+6. Select **Create**.
 
-7. Select the appropriate region.
-8. Select **Review + create**.
-9. Select **Create**.
+### Step 2: Configure Activity Log Export
 
----
+1. Navigate to **Subscriptions**.
+2. Select your subscription.
+3. Open **Activity log**.
+4. Select **Export Activity Logs**.
+5. Select **Add diagnostic setting**.
+6. Enter the diagnostic setting name as `activity-logs`.
+7. Select the **Administrative** category.
+8. Select **Send to Log Analytics workspace**.
+9. Select `law-demo`.
+10. Save the configuration.
 
-## Step 2: Configure Activity Log
+### Step 3: Generate Activity Logs
 
-1. Open your Azure subscription.
-2. Go to **Activity log**.
-3. Select **Export Activity Logs**.
-4. Create a diagnostic setting.
-5. Select **Audit** or the required Activity Log categories.
-6. Select **Send to Log Analytics workspace**.
-7. Select:
+Perform any Azure management operation:
 
-```text
-Workspace:
-law-demo
-```
+- Create a resource group.
+- Update a resource.
+- Delete a test resource group.
 
-8. Save the diagnostic setting.
+### Step 4: Query Activity Logs
 
----
-
-## Step 3: Generate Activity
-
-Perform a simple management operation in Azure.
-
-For example:
-
-```text
-Create a resource
-Update a resource
-Delete a test resource
-```
-
-This generates Activity Log data.
-
----
-
-## Step 4: Open Log Analytics
-
-Open:
+Navigate to:
 
 ```text
 Log Analytics Workspace
-        ↓
-Logs
+    └── law-demo
+          └── Logs
 ```
 
-Run:
+Run the following query:
 
 ```kql
 AzureActivity
 | take 10
 ```
 
-Verify that activity records are returned.
+> **Note:** Newly generated logs may take several minutes to appear in the workspace.
 
----
-
-## Step 5: Find Failed Operations
-
-Run:
+### Step 5: Analyze Failed Operations
 
 ```kql
 AzureActivity
-| where ActivityStatus == "Failed"
+| where ActivityStatusValue =~ "Failure"
 | project TimeGenerated, OperationNameValue, ResourceGroup
 | sort by TimeGenerated desc
 ```
 
-Review any failed operations.
-
----
-
-## Step 6: Analyze Activity by Status
-
-Run:
+### Step 6: Analyze Activity Status
 
 ```kql
 AzureActivity
-| summarize count() by ActivityStatus
+| summarize Total = count() by ActivityStatusValue
+| render piechart
 ```
 
-Review the number of successful and failed operations.
-
----
-
-## Step 7: Analyze Recent Activity
-
-Run:
+### Step 7: Identify Recent Activities
 
 ```kql
 AzureActivity
 | where TimeGenerated > ago(1h)
-| project TimeGenerated, OperationNameValue, ActivityStatus
+| project TimeGenerated, OperationNameValue, ActivityStatusValue
 | sort by TimeGenerated desc
 ```
 
-Verify the recent activity generated during the lab.
+### Step 8: Identify Who Performed an Operation
+
+```kql
+AzureActivity
+| project TimeGenerated, Caller, OperationNameValue, ActivityStatusValue
+| sort by TimeGenerated desc
+```
 
 ---
 
-# Key Points
+## Key Takeaways
 
-- **Log Analytics** is used to store and analyze log data.
-- A **Log Analytics workspace** provides centralized log storage and querying.
-- **KQL (Kusto Query Language)** is used to query Azure Monitor Logs.
-- `where` filters records.
-- `project` selects columns.
-- `summarize` performs aggregation.
-- `sort` orders results.
-- `take` limits the number of returned records.
-- `count` counts records.
-- `distinct` returns unique values.
-- `extend` creates calculated columns.
-- `ago()` is useful for time-based queries.
-- `AzureActivity` contains Azure Activity Log data.
-- KQL is useful for troubleshooting, investigation, reporting, and log-based monitoring.
+- Log Analytics provides centralized log querying and analysis.
+- Log Analytics workspace stores collected monitoring data.
+- KQL is used to filter, search, and analyze logs.
+- Diagnostic settings route supported Azure logs to the workspace.
+- Azure Monitor Agent and Data Collection Rules collect guest OS monitoring data.
+- KQL queries can be used to create log-based alerts and dashboards.
+
+---
+
+## References
+
+- [Azure Log Analytics Overview](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/log-analytics-overview)
+- [KQL Documentation](https://learn.microsoft.com/en-us/kusto/query/)
+- [Azure Activity Log](https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/activity-log)
