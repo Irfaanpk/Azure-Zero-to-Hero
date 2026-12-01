@@ -1,501 +1,387 @@
-# 15.5 Azure Monitor Agent and Data Collection Rules
+# Azure Monitor Agent and Data Collection Rules
 
-## Azure Monitor Agent
+## Azure Monitor Agent (AMA)
 
-**Azure Monitor Agent (AMA)** is an agent used to collect monitoring data from Azure virtual machines and other supported resources and send it to Azure Monitor.
+Azure Monitor Agent (AMA) is used to collect guest operating system monitoring data from Azure Virtual Machines, Azure Arc-enabled servers, and other supported machines.
 
-It can collect guest operating system data such as:
+### Supported Data Sources
 
 - Windows Event Logs
 - Linux Syslog
-- Performance data
-- Custom data sources
-
-```text
-Azure VM
-   │
-   ▼
-Azure Monitor Agent
-   │
-   ▼
-Data Collection Rule
-   │
-   ▼
-Azure Monitor
-   │
-   ▼
-Log Analytics Workspace
-```
+- Performance Counters
+- Custom Logs
 
 ---
 
-# Why Use Azure Monitor Agent?
+## Data Collection Rule (DCR)
 
-Azure Monitor Agent is used to:
+A Data Collection Rule defines what monitoring data should be collected, how it should be processed, and where it should be sent.
 
-- Collect guest OS monitoring data
-- Collect Windows Event Logs
-- Collect Linux Syslog
-- Collect performance counters
-- Centralize monitoring data
-- Apply consistent data collection configurations
-
----
-
-# Data Collection Rule
-
-A **Data Collection Rule (DCR)** defines what monitoring data should be collected, how it should be processed, and where it should be sent.
-
-```text
-Data Collection Rule
-       │
-       ├── Data Sources
-       │
-       ├── Data Transformations
-       │
-       └── Destinations
+```mermaid
+flowchart LR
+    A[Data Collection Rule] -. Configures .-> B[Azure Monitor Agent]
+    C[Virtual Machine] --> B
+    B --> D[Azure Monitor]
+    D --> E[Log Analytics Workspace]
+    E --> F[KQL Queries]
 ```
 
----
+### DCR Components
 
-# DCR Components
-
-A Data Collection Rule mainly defines:
-
-### Data Sources
-
-Specifies what data should be collected.
-
-Examples:
-
-```text
-Windows Event Logs
-Linux Syslog
-Performance Counters
-```
-
-### Data Processing
-
-Defines how collected data should be processed before it reaches the destination.
-
-### Destinations
-
-Specifies where the data should be sent.
-
-Example:
-
-```text
-Log Analytics Workspace
-```
-
----
-
-# AMA and DCR Relationship
-
-Azure Monitor Agent collects the data, while the Data Collection Rule controls the collection configuration.
-
-```text
-                 Data Collection Rule
-                  /       |       \
-                 /        |        \
-                ▼         ▼         ▼
-          Data Sources  Processing  Destination
-                │                    │
-                ▼                    ▼
-        Azure Monitor Agent    Log Analytics
-```
-
----
-
-# Windows Event Logs
-
-AMA can collect Windows Event Logs from Windows virtual machines.
-
-Example:
-
-```text
-Windows VM
-    │
-    ▼
-Windows Event Log
-    │
-    ▼
-Azure Monitor Agent
-    │
-    ▼
-Log Analytics Workspace
-```
-
-You can select event log channels and specify the severity levels to collect.
-
----
-
-# Linux Syslog
-
-AMA can collect Syslog data from Linux virtual machines.
-
-Example:
-
-```text
-Linux VM
-    │
-    ▼
-Syslog
-    │
-    ▼
-Azure Monitor Agent
-    │
-    ▼
-Log Analytics Workspace
-```
-
-Common Syslog facilities include:
-
-```text
-auth
-cron
-daemon
-kern
-syslog
-user
-```
-
----
-
-# Performance Counters
-
-AMA can collect performance information from monitored machines.
-
-Examples:
-
-```text
-CPU
-Memory
-Disk
-Network
-```
-
-Example:
-
-```text
-VM
- │
- ├── CPU
- ├── Memory
- ├── Disk
- └── Network
-       │
-       ▼
-Azure Monitor Agent
-       │
-       ▼
-Log Analytics
-```
-
----
-
-# Data Collection Rule Association
-
-A DCR must be associated with the resources from which it should collect data.
-
-Example:
-
-```text
-Data Collection Rule
-        │
-        ├── VM 1
-        ├── VM 2
-        └── VM 3
-```
-
-This allows the same collection configuration to be applied to multiple supported resources.
-
----
-
-# DCR Data Flow
-
-The overall flow is:
-
-```text
-Azure VM
-   │
-   ▼
-Azure Monitor Agent
-   │
-   ▼
-Data Collection Rule
-   │
-   ├── Collect
-   ├── Process
-   └── Route
-         │
-         ▼
-Log Analytics Workspace
-```
-
----
-
-# AMA vs Diagnostic Settings
-
-These services solve different monitoring requirements.
-
-| Azure Monitor Agent | Diagnostic Settings |
+| Component | Description |
 |---|---|
-| Collects guest OS data | Routes Azure resource monitoring data |
-| Installed on supported machines | Configured on Azure resources |
-| Windows Event Logs | Resource logs |
-| Linux Syslog | Activity Log |
-| Performance counters | Supported platform metrics |
-| Uses Data Collection Rules | Defines destinations |
+| Data Sources | Defines which monitoring data is collected |
+| Transformations | Filters or transforms supported data before ingestion |
+| Destinations | Defines where the collected data is sent |
+| Resource Association | Associates the DCR with monitored resources |
 
-Example:
+---
 
-```text
-VM Guest OS
-    ↓
-AMA + DCR
-    ↓
-Log Analytics
-```
+## AMA and DCR Relationship
 
-```text
-Storage Account
-    ↓
-Diagnostic Settings
-    ↓
-Log Analytics
+| Component | Responsibility |
+|---|---|
+| Azure Monitor Agent | Collects monitoring data |
+| Data Collection Rule | Defines collection and routing configuration |
+| DCR Association | Connects the rule to monitored resources |
+| Log Analytics Workspace | Stores collected monitoring data |
+| KQL | Queries and analyzes collected data |
+
+A single DCR can be associated with multiple virtual machines.
+
+```mermaid
+flowchart TD
+    A[Data Collection Rule] --> B[VM 1]
+    A --> C[VM 2]
+    A --> D[VM 3]
+    B --> E[Log Analytics Workspace]
+    C --> E
+    D --> E
 ```
 
 ---
 
-# AMA vs Log Analytics
+## Supported Monitoring Data
 
-These are also different components.
+### Windows Event Logs
 
-```text
-Azure Monitor Agent
-        ↓
-Collects data
+Collects events from Windows operating systems.
 
-Data Collection Rule
-        ↓
-Defines collection
+Common event log channels:
 
-Log Analytics Workspace
-        ↓
-Stores and queries data
-```
+- Application
+- System
+- Security
+
+Common event levels:
+
+- Critical
+- Error
+- Warning
+- Information
+
+### Linux Syslog
+
+Collects system and application logs from Linux machines.
+
+Common Syslog facilities:
+
+- auth
+- authpriv
+- cron
+- daemon
+- kern
+- syslog
+- user
+
+### Performance Counters
+
+Collects operating system performance information.
+
+- CPU utilization
+- Memory utilization
+- Disk performance
+- Network performance
 
 ---
 
-# Practical Lab
+## Azure Monitor Agent vs Diagnostic Settings
 
-## Lab: Configure Azure Monitor Agent and Data Collection Rule
+| Feature | Azure Monitor Agent | Diagnostic Settings |
+|---|---|---|
+| Purpose | Collects guest OS data | Routes Azure platform monitoring data |
+| Configuration | Data Collection Rules | Diagnostic Settings |
+| Installation | Requires an agent on the machine | No guest OS agent required |
+| Windows Event Logs | Supported | Not collected directly |
+| Linux Syslog | Supported | Not collected directly |
+| Guest OS Performance Counters | Supported | Not collected directly |
+| Azure Resource Logs | Not the primary purpose | Supported |
+| Azure Activity Logs | Not supported | Supported through subscription-level settings |
+
+---
+
+## Common Log Analytics Tables
+
+| Table | Description |
+|---|---|
+| `Heartbeat` | Agent connectivity and health information |
+| `Syslog` | Linux system logs |
+| `Event` | Windows Event Logs |
+| `Perf` | Performance counters |
+
+---
+
+## Practical Lab
 
 ### Objective
 
-Install Azure Monitor Agent on an Azure VM, create a Data Collection Rule, collect guest OS logs, and send them to a Log Analytics workspace.
+Configure Azure Monitor Agent and a Data Collection Rule to collect Linux Syslog and performance data from an Azure Virtual Machine.
 
----
+### Lab Architecture
 
-## Step 1: Create a Log Analytics Workspace
-
-1. Open **Azure Portal**.
-2. Search for **Log Analytics workspaces**.
-3. Select **Create**.
-4. Create a workspace.
-
-Example:
-
-```text
-Workspace:
-law-ama-demo
+```mermaid
+flowchart LR
+    A[Ubuntu VM] --> B[Azure Monitor Agent]
+    C[Data Collection Rule] -. Configures .-> B
+    B --> D[Log Analytics Workspace]
+    D --> E[KQL Queries]
 ```
 
-5. Select **Review + create**.
-6. Select **Create**.
+### Step 1: Create a Log Analytics Workspace
 
----
-
-## Step 2: Create or Select a Virtual Machine
-
-Use an existing test VM or create a new Azure VM.
-
-Example:
+Navigate to:
 
 ```text
-VM:
-ama-demo-vm
+Azure Portal
+    └── Log Analytics workspaces
+          └── Create
 ```
 
-Make sure the VM is running.
+Configure the following details:
 
----
+| Configuration | Value |
+|---|---|
+| Resource Group | rg-monitoring |
+| Workspace Name | law-ama-demo |
+| Region | Central India |
 
-## Step 3: Create a Data Collection Rule
+Select **Review + create** and **Create**.
 
-1. Open **Azure Portal**.
-2. Search for **Data Collection Rules**.
-3. Select **Create**.
-4. Enter a name.
+### Step 2: Create a Virtual Machine
 
-Example:
+Create an Azure Virtual Machine with the following configuration:
+
+| Configuration | Value |
+|---|---|
+| VM Name | ama-demo-vm |
+| Operating System | Ubuntu 24.04 LTS |
+| Region | Central India |
+| Authentication | SSH Key or Password |
+
+Ensure the VM is running and has connectivity to the required Azure Monitor endpoints.
+
+### Step 3: Create a Data Collection Rule
+
+Navigate to:
 
 ```text
-dcr-ama-demo
+Azure Portal
+    └── Monitor
+          └── Data Collection Rules
+                └── Create
 ```
 
-5. Select the appropriate region.
-6. Select **Next: Resources**.
+Configure the following details:
 
----
+| Configuration | Value |
+|---|---|
+| Rule Name | dcr-ama-demo |
+| Resource Group | rg-monitoring |
+| Region | Central India |
+| Platform Type | Linux |
 
-## Step 4: Add the Virtual Machine
+Select **Next: Resources**.
 
-Select:
+### Step 4: Associate the Virtual Machine
+
+1. Select **Add resources**.
+2. Select `ama-demo-vm`.
+3. Select **Apply**.
+4. Proceed to **Collect and deliver**.
+
+Azure can automatically install Azure Monitor Agent when the VM is added through the portal.
+
+### Step 5: Configure Data Sources
+
+Select **Add data source**.
+
+Configure Linux Syslog:
+
+| Configuration | Value |
+|---|---|
+| Data Source Type | Linux Syslog |
+| Facility | user |
+| Minimum Log Level | Info |
+
+Optionally, add another data source for **Performance Counters** and select CPU, memory, and disk counters.
+
+### Step 6: Configure Destination
+
+Under **Destination**, configure:
+
+| Configuration | Value |
+|---|---|
+| Destination Type | Azure Monitor Logs |
+| Log Analytics Workspace | law-ama-demo |
+
+Select **Add data source**.
+
+Select **Review + create** and **Create**.
+
+### Step 7: Verify Azure Monitor Agent
+
+Navigate to:
 
 ```text
-Add resources
+Virtual Machine
+    └── ama-demo-vm
+          └── Extensions + applications
 ```
 
-Choose:
+Verify the following extension:
 
 ```text
-ama-demo-vm
+AzureMonitorLinuxAgent
 ```
 
-The VM will be associated with the DCR.
-
----
-
-## Step 5: Configure Data Sources
-
-Select **Data sources**.
-
-For a Windows VM, add:
+Expected provisioning status:
 
 ```text
-Windows Event Logs
+Provisioning succeeded
 ```
 
-Select appropriate event log levels such as:
+### Step 8: Generate Linux Syslog Data
 
-```text
-Error
-Warning
-Information
+Connect to the Ubuntu VM using SSH.
+
+Execute the following commands:
+
+```bash
+logger -p user.info "Azure Monitor Agent test log"
 ```
 
-You can also add performance counters if required.
-
-For a Linux VM, you can configure:
-
-```text
-Syslog
+```bash
+logger -p user.warning "Azure Monitor warning test"
 ```
 
----
-
-## Step 6: Configure Destination
-
-Select the destination:
-
-```text
-Log Analytics Workspace
+```bash
+logger -p user.err "Azure Monitor error test"
 ```
 
-Choose:
+Verify the locally generated logs:
 
-```text
-law-ama-demo
+```bash
+journalctl -t "$(whoami)" --since "10 minutes ago"
 ```
 
----
+### Step 9: Verify Agent Connectivity
 
-## Step 7: Create the DCR
-
-Review the configuration.
-
-Select:
-
-```text
-Create
-```
-
-Azure will configure the Data Collection Rule and its association with the VM.
-
----
-
-## Step 8: Verify Azure Monitor Agent
-
-Open the VM.
-
-Go to:
-
-```text
-VM
- ↓
-Extensions + applications
-```
-
-Verify that the Azure Monitor Agent extension is installed.
-
----
-
-## Step 9: Generate Test Data
-
-On the VM, generate some activity.
-
-For example:
-
-```text
-Windows:
-Generate or wait for Windows Event Logs
-
-Linux:
-Generate Syslog activity
-```
-
----
-
-## Step 10: Query the Data
-
-Open:
+Navigate to:
 
 ```text
 Log Analytics Workspace
-      ↓
-Logs
+    └── law-ama-demo
+          └── Logs
 ```
 
-For Windows Event Logs, query the relevant event table.
-
-Example:
+Execute:
 
 ```kql
-Event
+Heartbeat
 | take 10
 ```
 
-For Linux Syslog:
+To check the latest heartbeat:
+
+```kql
+Heartbeat
+| summarize LastHeartbeat = max(TimeGenerated) by Computer
+```
+
+### Step 10: Query Linux Syslog
 
 ```kql
 Syslog
 | take 10
 ```
 
-Verify that the collected data is available.
+Search for the generated test logs:
+
+```kql
+Syslog
+| where SyslogMessage contains "Azure Monitor"
+| project TimeGenerated, Computer, SeverityLevel, SyslogMessage
+| sort by TimeGenerated desc
+```
+
+Example output:
+
+| Computer | SeverityLevel | SyslogMessage |
+|---|---|---|
+| ama-demo-vm | info | Azure Monitor Agent test log |
+| ama-demo-vm | warning | Azure Monitor warning test |
+| ama-demo-vm | err | Azure Monitor error test |
+
+### Step 11: Query Performance Data
+
+If performance counter collection is configured, execute:
+
+```kql
+Perf
+| take 10
+```
+
+Identify available performance counters:
+
+```kql
+Perf
+| distinct ObjectName, CounterName
+```
+
+Analyze average CPU utilization:
+
+```kql
+Perf
+| where CounterName == "% Processor Time"
+| summarize AverageCPU = avg(CounterValue)
+    by bin(TimeGenerated, 5m), Computer
+| render timechart
+```
+
+> [!NOTE]
+> Initial agent configuration and log ingestion may take several
+> minutes. Verify the agent extension, DCR association, network
+> connectivity, and selected log categories if no results appear.
+
+### Step 12: Clean Up Resources
+
+After completing the lab, delete the test resources if they are no longer required to avoid unnecessary Azure charges.
 
 ---
 
-# Key Points
+## Key Takeaways
 
-- **Azure Monitor Agent (AMA)** collects monitoring data from supported machines.
-- AMA can collect Windows Event Logs, Linux Syslog, and performance data.
-- **Data Collection Rules (DCRs)** define what data is collected, processed, and where it is sent.
-- DCRs can be associated with multiple supported resources.
-- Log Analytics Workspace can be used as a destination for collected data.
-- AMA and DCR are commonly used together.
-- Diagnostic Settings are primarily used to route Azure resource logs and supported metrics.
-- AMA is focused on collecting **guest operating system and machine-level data**.
-- Log Analytics provides centralized storage and querying of collected logs.
+- AMA collects guest operating system monitoring data.
+- DCR defines data sources, transformations, and destinations.
+- DCR associations connect collection rules to monitored machines.
+- Log Analytics Workspace stores collected monitoring data.
+- KQL is used to query and analyze monitoring data.
+- AMA collects guest OS data, while Diagnostic Settings route Azure platform monitoring data.
+
+---
+
+## References
+
+- [Azure Monitor Agent](https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-overview)
+- [Data Collection Rules](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/data-collection-rule-overview)
+- [Collect Syslog Data](https://learn.microsoft.com/en-us/azure/azure-monitor/vm/data-collection-syslog)
