@@ -1,303 +1,190 @@
-# 15.7 Alert Processing Rules
+# Alert Processing Rules
 
 ## What are Alert Processing Rules?
 
-**Alert Processing Rules** allow you to modify or suppress notifications from Azure Monitor alerts based on specific conditions.
+Azure Monitor Alert Processing Rules control how fired alerts are handled without modifying the underlying alert rules.
 
-They are useful when you want to control **when and how alert notifications are delivered** without changing the underlying alert rule.
+They allow administrators to suppress Action Groups or apply additional Action Groups based on configured scopes, filters, and schedules.
 
-```text
-Alert Rule
-    │
-    ▼
-Alert Fired
-    │
-    ▼
-Alert Processing Rule
-    │
-    ├── Suppress Notifications
-    └── Modify Action Groups
-            │
-            ▼
-        Notification
+```mermaid
+flowchart TD
+    A[Azure Resource] --> B[Alert Rule]
+    B --> C[Alert Fired]
+    C --> D[Alert Processing Rule]
+    D --> E[Suppress Action Groups]
+    D --> F[Apply Additional Action Groups]
+    E --> G[No Notification]
+    F --> H[Notifications or Automation]
 ```
 
 ---
 
-# Why Use Alert Processing Rules?
+## Benefits of Alert Processing Rules
 
-Alert Processing Rules can be used to:
-
-- Suppress notifications during planned maintenance
-- Prevent unnecessary notifications
-- Modify which Action Groups are triggered
-- Apply notification behavior to multiple alerts
-- Control alert notifications based on conditions
+- Suppress notifications during planned maintenance.
+- Reduce unnecessary alert notifications.
+- Apply additional Action Groups to matching alerts.
+- Centrally manage notification behavior.
+- Configure scheduled notification suppression.
 
 ---
 
-# Alert Rule vs Alert Processing Rule
+## Types of Alert Processing Rules
 
-These two concepts are different.
+### 1. Suppress Notifications
 
-| Alert Rule | Alert Processing Rule |
+Suppresses Action Groups associated with matching alerts.
+
+The alert is still generated and visible in Azure Monitor, but the associated notifications and automated actions are suppressed.
+
+```mermaid
+flowchart LR
+    A[Alert Fired] --> B[Alert Processing Rule]
+    B --> C[Suppress Action Groups]
+    C --> D[No Notification]
+```
+
+**Use Cases:**
+
+- Planned maintenance
+- Scheduled deployments
+- Infrastructure upgrades
+- Expected service interruptions
+
+### 2. Apply Action Groups
+
+Adds additional Action Groups to matching alerts without modifying the original alert rule.
+
+```mermaid
+flowchart LR
+    A[Alert Fired] --> B[Alert Processing Rule]
+    B --> C[Additional Action Group]
+    C --> D[Operations Team]
+```
+
+**Use Cases:**
+
+- Notify additional support teams.
+- Centralize notification configurations.
+- Route critical alerts to incident response teams.
+
+---
+
+## Alert Processing Rule Components
+
+| Component | Description |
 |---|---|
-| Defines when an alert should fire | Controls what happens after an alert fires |
-| Monitors a condition | Processes the alert notification |
-| Example: CPU > 80% | Example: Suppress email during maintenance |
-| Detects a problem | Controls notification behavior |
+| Scope | Defines the subscriptions, resource groups, or resources affected |
+| Filters | Defines which alerts should be processed |
+| Rule Settings | Suppresses or applies Action Groups |
+| Scheduling | Defines when the rule should be active |
+| Details | Defines the rule name, description, and resource group |
 
-Simple way to remember:
+---
+
+## Alert Processing Rule Filters
+
+Filters determine which alerts are affected by the processing rule.
+
+| Filter | Description |
+|---|---|
+| Severity | Filters alerts based on severity levels |
+| Alert Rule Name | Targets specific alert rules |
+| Resource | Targets specific Azure resources |
+| Resource Type | Targets a particular resource type |
+| Monitor Service | Filters alerts based on the monitoring service |
+| Alert Context | Filters based on alert context information |
+
+---
+
+## Scheduling
+
+Alert Processing Rules can be configured to run continuously or during specific time periods.
+
+| Schedule Type | Description |
+|---|---|
+| Always | Rule remains continuously active |
+| One-time | Rule applies during a specific maintenance window |
+| Recurring | Rule applies daily, weekly, or monthly |
+
+---
+
+## Planned Maintenance Example
+
+Consider a production VM with a CPU alert configured.
+
+| Configuration | Value |
+|---|---|
+| Resource | Production VM |
+| Alert Condition | CPU > 80% |
+| Action Group | Administrator Email |
+| Maintenance Window | 10:00 PM - 11:00 PM |
+| Processing Rule | Suppress Notifications |
+
+```mermaid
+flowchart TD
+    A[CPU Alert Fired] --> B{Maintenance Window?}
+    B -->|Yes| C[Suppress Action Groups]
+    B -->|No| D[Execute Action Group]
+    D --> E[Email Notification]
+```
+
+During the maintenance window, alerts continue to be generated, but their associated notifications are suppressed.
+
+---
+
+## Alert Rule vs Alert Processing Rule vs Action Group
+
+| Component | Responsibility | Example |
+|---|---|---|
+| Alert Rule | Detects monitoring conditions | CPU > 80% |
+| Alert Processing Rule | Controls Action Group execution | Suppress during maintenance |
+| Action Group | Performs notifications or actions | Send email |
 
 ```text
 Alert Rule
-"What condition should trigger an alert?"
+    └── Detects the condition
 
 Alert Processing Rule
-"What should happen with the notification?"
-```
+    └── Controls notification behavior
 
----
-
-# Suppress Notifications
-
-One of the main uses of an Alert Processing Rule is to temporarily suppress notifications.
-
-Example:
-
-```text
-VM CPU > 80%
-      │
-      ▼
-Alert Fired
-      │
-      ▼
-Alert Processing Rule
-      │
-      ▼
-Notification Suppressed
-```
-
-The alert can still be generated, but notifications can be suppressed according to the processing rule.
-
----
-
-# Planned Maintenance Example
-
-Suppose a VM will be under maintenance from:
-
-```text
-10:00 PM → 11:00 PM
-```
-
-You may not want to receive alerts during this period.
-
-```text
-Normal Time
-     │
-     ▼
-Alert → Email ✅
-
-Maintenance Window
-     │
-     ▼
-Alert → Notification Suppressed
-
-After Maintenance
-     │
-     ▼
-Alert → Email ✅
-```
-
-This helps avoid unnecessary alert notifications during expected maintenance activities.
-
----
-
-# Modify Action Groups
-
-Alert Processing Rules can also modify the Action Groups associated with alerts.
-
-Example:
-
-```text
-Alert
-  │
-  ▼
-Alert Processing Rule
-  │
-  ▼
-Different Action Group
-  │
-  ▼
-Operations Team
-```
-
-This allows notification behavior to be changed without modifying the original alert rule.
-
----
-
-# Scope
-
-An Alert Processing Rule can be applied to a defined scope.
-
-The scope determines which alerts the rule applies to.
-
-Example:
-
-```text
-Subscription
-     │
-     └── Alert Processing Rule
-             │
-             ├── VM Alerts
-             ├── Storage Alerts
-             └── Network Alerts
-```
-
-The exact scope and filtering options depend on the alert processing rule configuration.
-
----
-
-# Filters
-
-Filters can be used to control which alerts the processing rule affects.
-
-Examples include filtering based on:
-
-- Alert severity
-- Alert rule
-- Resource
-- Resource type
-- Alert context
-
-Example:
-
-```text
-All Alerts
-    │
-    ▼
-Filter:
-Severity = Sev 2
-    │
-    ▼
-Processing Rule
-```
-
-Only matching alerts are processed by the rule.
-
----
-
-# Alert Processing Flow
-
-```text
-Monitoring Data
-      │
-      ▼
-Alert Rule
-      │
-      ▼
-Condition Met
-      │
-      ▼
-Alert Fired
-      │
-      ▼
-Alert Processing Rule
-      │
-      ├── Suppress Notification
-      │
-      └── Modify Action Group
-                  │
-                  ▼
-             Notification
-```
-
----
-
-# Alert Processing Rules and Action Groups
-
-Alert Processing Rules work together with Action Groups.
-
-```text
-Alert Rule
-    │
-    ▼
-Alert
-    │
-    ▼
-Alert Processing Rule
-    │
-    ▼
 Action Group
-    │
-    ▼
-Email / SMS / Other Action
+    └── Executes notifications or automated actions
 ```
 
-The Alert Processing Rule controls how the alert notification should be processed before the Action Group is used.
+> [!IMPORTANT]
+> Alert Processing Rules do not disable alert rules or prevent
+> alerts from being generated. They control Action Group execution.
+> Suppression takes priority over rules that apply Action Groups.
 
 ---
 
-# Practical Example
-
-Consider a production VM with this alert:
-
-```text
-CPU > 80%
-```
-
-Action Group:
-
-```text
-Email → Administrator
-```
-
-During planned maintenance, create an Alert Processing Rule:
-
-```text
-Scope:
-Production VM
-
-Condition:
-Maintenance period
-
-Action:
-Suppress notifications
-```
-
-The alert can still be generated, but the administrator does not receive unnecessary notifications during the maintenance window.
-
----
-
-# Practical Lab
+## Practical Implementation
 
 No separate lab is required for this topic.
 
-Alert Processing Rules can be understood as an extension of the **Azure Monitor Alerts and Action Groups** configuration covered in **15.6**.
+Alert Processing Rules can be understood as an extension of
+**Section 15.6 — Azure Monitor Alerts and Action Groups**.
 
-The relationship is:
-
-```text
-Alert Rule
-    ↓
-Alert Processing Rule
-    ↓
-Action Group
-    ↓
-Notification
-```
+An existing alert rule and Action Group can be used to test
+notification suppression during a scheduled maintenance window.
 
 ---
 
-# Key Points
+## Key Takeaways
 
-- Alert Processing Rules control how Azure Monitor alert notifications are handled.
-- They operate after an alert is generated.
-- They can suppress notifications.
-- They can modify Action Groups associated with alerts.
-- They can be useful during planned maintenance.
-- Filters can limit which alerts a processing rule affects.
-- Alert Processing Rules do not replace Alert Rules.
-- Alert Rules detect conditions.
-- Alert Processing Rules control notification behavior.
-- Action Groups define the actual notifications or actions.
+- Alert Processing Rules operate on fired alerts.
+- They can suppress or apply additional Action Groups.
+- Scopes and filters determine which alerts are affected.
+- Scheduling helps manage planned maintenance windows.
+- Suppressed alerts remain visible in Azure Monitor.
+- Alert Rules detect conditions, Alert Processing Rules control
+  Action Group execution, and Action Groups perform actions.
+
+---
+
+## References
+
+- [Azure Monitor Alert Processing Rules](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-processing-rules)
+- [Azure Monitor Alerts](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-overview)
+- [Azure Monitor Action Groups](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups)
