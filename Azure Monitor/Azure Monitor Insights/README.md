@@ -1,412 +1,281 @@
-# 15.8 Azure Monitor Insights
+# Azure Monitor Insights
 
 ## What are Azure Monitor Insights?
 
-**Azure Monitor Insights** provide specialized monitoring views for supported Azure resources.
+Azure Monitor Insights provide specialized monitoring dashboards and visualizations for supported Azure resources.
 
-They make it easier to understand resource performance, health, dependencies, and operational data without manually analyzing individual metrics and logs.
+Insights help administrators analyze resource performance, health, utilization, and operational issues without manually querying individual metrics and logs.
 
-```text
-Azure Resources
-      │
-      ▼
-Azure Monitor
-      │
-      ▼
-   Insights
-      │
-      ├── VM Insights
-      ├── Storage Insights
-      └── Network Insights
+```mermaid
+flowchart TD
+    A[Azure Resources] --> B[Azure Monitor]
+    B --> C[Azure Monitor Insights]
+    C --> D[VM Insights]
+    C --> E[Storage Insights]
+    C --> F[Network Insights]
+    C --> G[Container Insights]
+    C --> H[Application Insights]
 ```
 
 ---
 
-# Why Use Azure Monitor Insights?
+## Types of Azure Monitor Insights
 
-Insights help administrators:
-
-- Monitor resource performance
-- Identify performance problems
-- View resource health
-- Analyze utilization
-- Understand dependencies
-- Troubleshoot issues
-- Visualize monitoring information
+| Insights | Purpose |
+|---|---|
+| VM Insights | Monitors virtual machine performance |
+| Storage Insights | Monitors storage performance and utilization |
+| Network Insights | Monitors network health and performance |
+| Container Insights | Monitors Kubernetes workloads and infrastructure |
+| Application Insights | Monitors application performance and availability |
 
 ---
 
-# VM Insights
+## VM Insights
 
-**VM Insights** provides monitoring information for Azure Virtual Machines and Virtual Machine Scale Sets.
+VM Insights provides centralized performance monitoring for Azure Virtual Machines, Virtual Machine Scale Sets, and supported Azure Arc-enabled servers.
 
-It can help monitor:
+### Monitoring Capabilities
 
 - CPU utilization
-- Memory utilization
-- Disk performance
-- Network performance
-- Processes
-- Dependencies
+- Available memory
+- Disk utilization and performance
+- Network traffic
+- Virtual machine availability
 
-```text
-Azure VM
-   │
-   ▼
-VM Insights
-   │
-   ├── Performance
-   ├── Processes
-   └── Dependencies
+```mermaid
+flowchart LR
+    A[Virtual Machine] --> B[Azure Monitor Agent]
+    C[Data Collection Rule] -. Configures .-> B
+    B --> D[Log Analytics Workspace]
+    D --> E[VM Insights]
 ```
+
+> [!NOTE]
+> Process and dependency mapping requires additional monitoring
+> components. It is not enabled by default through AMA alone.
 
 ---
 
-# VM Insights Performance
+## Storage Insights
 
-VM Insights provides performance information about monitored virtual machines.
+Storage Insights provides centralized monitoring for Azure Storage accounts.
 
-Example:
-
-```text
-VM
- │
- ├── CPU
- ├── Memory
- ├── Disk
- └── Network
-```
-
-This helps identify resource bottlenecks.
-
----
-
-# VM Insights Processes
-
-VM Insights can provide information about processes running on monitored virtual machines.
-
-Example:
-
-```text
-VM
- │
- └── Processes
-       ├── nginx
-       ├── sshd
-       └── application
-```
-
-This can help identify processes consuming resources.
-
----
-
-# VM Insights Dependencies
-
-VM Insights can help visualize dependencies between a VM and other components.
-
-Example:
-
-```text
-VM
- │
- ├── Web Application
- │
- ├── Database
- │
- └── External Service
-```
-
-This can help during application troubleshooting.
-
----
-
-# Storage Insights
-
-**Storage Insights** provides monitoring information for supported Azure Storage resources.
-
-It can help analyze:
+### Monitoring Capabilities
 
 - Storage capacity
 - Transactions
 - Availability
-- Requests
-- Ingress
-- Egress
-- Performance
+- Request latency
+- Ingress and egress
+- Successful and failed requests
 
-Example:
-
-```text
-Storage Account
-      │
-      ▼
-Storage Insights
-      │
-      ├── Capacity
-      ├── Transactions
-      ├── Availability
-      └── Traffic
-```
+Storage Insights primarily uses Azure Monitor platform metrics.
 
 ---
 
-# Network Insights
+## Network Insights
 
-**Network Insights** provides monitoring and visualization capabilities for supported Azure networking resources.
+Network Insights provides centralized monitoring and visualization for supported Azure networking resources.
 
-It can help monitor resources such as:
+### Supported Resources
 
 - Virtual Networks
+- Network Interfaces
 - VPN Gateways
 - Application Gateways
 - Load Balancers
-- Network interfaces
+- ExpressRoute
 
-Example:
+### Monitoring Capabilities
 
-```text
-Azure Network
-      │
-      ▼
-Network Insights
-      │
-      ├── Performance
-      ├── Health
-      └── Connectivity
-```
+- Network health
+- Connectivity
+- Network performance
+- Resource topology
+- Traffic utilization
 
 ---
 
-# Insights vs Metrics
+## Insights vs Metrics vs Logs
 
-Metrics provide individual numerical measurements, while Insights provide a more complete monitoring experience for a specific resource type.
-
-| Metrics | Insights |
-|---|---|
-| Individual measurements | Resource-focused monitoring view |
-| CPU, requests, traffic, etc. | Combines relevant monitoring information |
-| Metrics Explorer | Specialized Insights experience |
-| General monitoring | Resource-specific monitoring |
-
-Example:
-
-```text
-Metrics
-  ↓
-CPU = 85%
-
-Insights
-  ↓
-CPU
-Memory
-Disk
-Network
-Processes
-Dependencies
-```
+| Feature | Metrics | Logs | Insights |
+|---|---|---|---|
+| Data | Numerical measurements | Detailed records | Resource-focused visualizations |
+| Interface | Metrics Explorer | Log Analytics | Insights dashboards |
+| Analysis | Metric aggregation | KQL queries | Pre-built monitoring views |
+| Example | CPU utilization | System errors | VM performance dashboard |
 
 ---
 
-# Insights vs Logs
-
-Logs provide detailed records that can be queried using KQL.
-
-Insights provide dashboards and visualizations that make common monitoring scenarios easier to understand.
-
-```text
-Logs
-  ↓
-Detailed Data
-  ↓
-KQL Analysis
-```
-
-```text
-Insights
-  ↓
-Pre-built Monitoring Views
-  ↓
-Quick Analysis
-```
-
-Both can be used together for troubleshooting.
-
----
-
-# Insights and Log Analytics
-
-Many Insights experiences use data collected through Azure Monitor and Log Analytics.
-
-```text
-Resource
-   │
-   ▼
-Monitoring Data
-   │
-   ▼
-Log Analytics
-   │
-   ▼
-Azure Monitor Insights
-```
-
-The exact data collection requirements depend on the specific Insights experience.
-
----
-
-# Example: VM Troubleshooting
-
-Suppose a VM is experiencing slow performance.
-
-### Step 1 — Open VM Insights
-
-```text
-Virtual Machine
-      ↓
-Insights
-```
-
-### Step 2 — Check Performance
-
-```text
-CPU      → 95%
-Memory   → Normal
-Disk     → Normal
-Network  → Normal
-```
-
-The high CPU utilization indicates a potential performance issue.
-
-### Step 3 — Check Processes
-
-```text
-Processes
-     │
-     └── application.exe → High CPU
-```
-
-### Step 4 — Investigate Logs
-
-Use Log Analytics and KQL to investigate related events.
-
-```text
-VM Insights
-     ↓
-Identify Problem
-     ↓
-Log Analytics
-     ↓
-KQL
-     ↓
-Detailed Investigation
-```
-
----
-
-# Practical Lab
-
-## Lab: Monitor an Azure VM Using VM Insights
+## Practical Lab
 
 ### Objective
 
-Enable VM Insights for an Azure Virtual Machine and use it to view performance information.
+Enable VM Insights and monitor the performance of an Ubuntu Virtual Machine.
 
----
+### Lab Architecture
 
-## Step 1: Select a Virtual Machine
-
-1. Open **Azure Portal**.
-2. Open **Virtual Machines**.
-3. Select an existing test VM.
-
----
-
-## Step 2: Open Insights
-
-From the VM menu, select:
-
-```text
-Monitoring
-   ↓
-Insights
+```mermaid
+flowchart LR
+    A[Ubuntu VM] --> B[Azure Monitor Agent]
+    C[Data Collection Rule] -. Configures .-> B
+    B --> D[Log Analytics Workspace]
+    D --> E[VM Insights Dashboard]
 ```
 
-Follow the portal prompts if additional monitoring configuration is required.
+### Step 1: Select a Virtual Machine
 
----
+Use the existing virtual machine and Log Analytics workspace created in **Section 15.5 — Azure Monitor Agent and Data Collection Rules**.
 
-## Step 3: Enable Required Monitoring
+| Configuration | Value |
+|---|---|
+| Virtual Machine | ama-demo-vm |
+| Operating System | Ubuntu |
+| Log Analytics Workspace | law-ama-demo |
 
-If prompted, configure the required monitoring components.
+### Step 2: Enable VM Insights
 
-This may include:
-
-```text
-Azure Monitor Agent
-        ↓
-Data Collection Rule
-        ↓
-Log Analytics Workspace
-```
-
-These concepts are covered in **15.5**.
-
----
-
-## Step 4: View Performance
-
-Open the VM Insights performance view.
-
-Review:
+Navigate to:
 
 ```text
-CPU
-Memory
-Disk
-Network
+Azure Portal
+    └── Virtual Machines
+          └── ama-demo-vm
+                └── Monitoring
+                      └── Insights
 ```
 
----
+1. Select **Enable** if VM Insights is not configured.
+2. Select or create a compatible Data Collection Rule.
+3. Select the Log Analytics workspace.
+4. Complete the configuration.
 
-## Step 5: Analyze the VM
+> [!NOTE]
+> An existing Syslog DCR does not automatically enable VM Insights
+> performance collection. A compatible VM Insights DCR is required.
 
-Use the available Insights views to identify:
+### Step 3: Verify Monitoring Components
 
-- High CPU usage
-- Memory utilization
-- Disk activity
-- Network activity
-- Running processes
-- Dependencies
+Verify the following components:
 
----
+- Azure Monitor Agent extension
+- VM Insights Data Collection Rule
+- DCR association
+- Log Analytics Workspace
 
-## Step 6: Generate Some VM Activity
+### Step 4: Generate CPU Load
 
-Connect to the VM and perform normal activity.
+Connect to the Ubuntu VM using SSH.
 
-For example:
+Install the stress utility:
+
+```bash
+sudo apt update
+sudo apt install stress -y
+```
+
+Check the number of available CPUs:
+
+```bash
+nproc
+```
+
+Generate CPU load for five minutes:
+
+```bash
+stress --cpu $(nproc) --timeout 300s
+```
+
+Monitor CPU utilization locally:
+
+```bash
+top
+```
+
+### Step 5: View VM Insights
+
+Navigate to:
 
 ```text
-Start an application
-Download a file
-Run a process
-Generate network traffic
+Virtual Machine
+    └── Monitoring
+          └── Insights
+                └── Performance
 ```
 
-Return to VM Insights and observe the monitoring data.
+Review the following performance charts:
+
+- CPU utilization
+- Available memory
+- Disk performance
+- Network traffic
+
+The CPU utilization should increase during the stress test.
+
+### Step 6: Query VM Insights Data
+
+Open the Log Analytics workspace and execute:
+
+```kql
+InsightsMetrics
+| take 10
+```
+
+Identify available monitoring metrics:
+
+```kql
+InsightsMetrics
+| distinct Namespace, Name
+```
+
+Analyze CPU utilization:
+
+```kql
+InsightsMetrics
+| where Namespace == "Processor"
+| where Name == "UtilizationPercentage"
+| summarize AverageCPU = avg(Val)
+    by bin(TimeGenerated, 1m), Computer
+| render timechart
+```
+
+Analyze available memory:
+
+```kql
+InsightsMetrics
+| where Namespace == "Memory"
+| where Name == "AvailableMB"
+| project TimeGenerated, Computer, Val
+| sort by TimeGenerated desc
+```
+
+> [!NOTE]
+> Initial configuration and data ingestion may take several minutes.
+> VM Insights data is stored in the InsightsMetrics table, while
+> standard performance counter collection commonly uses the Perf table.
+
+### Step 7: Clean Up Resources
+
+Delete unnecessary test resources after completing the lab to avoid additional Azure charges.
 
 ---
 
-# Key Points
+## Key Takeaways
 
-- Azure Monitor Insights provide specialized monitoring experiences for supported Azure resources.
-- **VM Insights** monitors virtual machines and VM Scale Sets.
-- VM Insights can provide performance, process, and dependency information.
-- **Storage Insights** provides monitoring information for supported Storage resources.
-- **Network Insights** provides monitoring information for supported networking resources.
-- Metrics provide individual measurements.
-- Logs provide detailed records for analysis.
-- Insights provide resource-focused monitoring views.
-- Insights can be used together with Metrics and Log Analytics for troubleshooting.
-- VM Insights commonly uses Azure Monitor Agent, Data Collection Rules, and Log Analytics.
+- Azure Monitor Insights provides resource-specific monitoring dashboards.
+- VM Insights monitors virtual machine performance.
+- Storage Insights monitors storage capacity and transactions.
+- Network Insights monitors network health and connectivity.
+- Insights combines monitoring data with pre-built visualizations.
+- VM Insights uses AMA, DCR, and Log Analytics for guest performance monitoring.
+- KQL provides additional troubleshooting and analysis capabilities.
+
+---
+
+## References
+
+- [Azure Monitor Overview](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview)
+- [VM Insights](https://learn.microsoft.com/en-us/azure/azure-monitor/vm/vminsights-overview)
+- [Storage Insights](https://learn.microsoft.com/en-us/azure/storage/common/storage-insights-overview)
+- [Network Insights](https://learn.microsoft.com/en-us/azure/network-watcher/network-insights-overview)
