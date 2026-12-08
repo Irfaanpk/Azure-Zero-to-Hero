@@ -1,4 +1,4 @@
-# 16.3 Azure Site Recovery
+# Azure Site Recovery
 
 ## What is Azure Site Recovery?
 
