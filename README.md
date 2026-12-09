@@ -296,7 +296,7 @@ This section covers Azure Resource Manager (ARM), ARM templates, Bicep, resource
 
 | # | Sub-Topic | Description |
 |---|-----------|-------------|
-| 17.1 | [Azure Resource Manager and ARM Templates](./Azure%20Resource%20Manager%20and%20Infrastructure%20as%20Code/Azure%20Resource%20Manager/) | ARM architecture, resource providers, resource types, template structure, parameters, variables, resources, outputs, expressions, and deployments |
+| 17.1 | [Azure Resource Manager and ARM Templates](./Azure%20Resource%20Manager%20and%20Infrastructure%20as%20Code/Azure%20Resource%20Manager%20and%20ARM%20Templates/) | ARM architecture, resource providers, resource types, template structure, parameters, variables, resources, outputs, expressions, and deployments |
 | 17.2 | [Bicep](./Azure%20Resource%20Manager%20and%20Infrastructure%20as%20Code/Bicep/) | Bicep syntax, resources, parameters, variables, modules, outputs, deployments, and ARM Templates vs Bicep |
 
 ---
