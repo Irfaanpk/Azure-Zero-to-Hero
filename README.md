@@ -290,16 +290,14 @@ This section covers Azure Backup, backup vaults, backup policies, backup and res
 
 ## 17. Azure Resource Manager and Infrastructure as Code
 
-This section covers Azure Resource Manager (ARM) and infrastructure as code — resource deployments, ARM templates, Bicep, and declarative Azure infrastructure management.
+This section covers Azure Resource Manager (ARM), ARM templates, Bicep, resource deployments, and declarative infrastructure management.
 
 📂 **[Explore → Azure Resource Manager and Infrastructure as Code](./Azure%20Resource%20Manager%20and%20Infrastructure%20as%20Code/)**
 
 | # | Sub-Topic | Description |
 |---|-----------|-------------|
-| 17.1 | [Azure Resource Manager](./Azure%20Resource%20Manager%20and%20Infrastructure%20as%20Code/Azure%20Resource%20Manager/) | ARM architecture, resource providers, resource types, deployments, templates, and resource management |
-| 17.2 | [ARM Templates](./Azure%20Resource%20Manager%20and%20Infrastructure%20as%20Code/ARM%20Templates/) | ARM template structure, parameters, variables, resources, outputs, expressions, and deployments |
-| 17.3 | [Bicep](./Azure%20Resource%20Manager%20and%20Infrastructure%20as%20Code/Bicep/) | Bicep syntax, resources, parameters, variables, modules, outputs, and Azure infrastructure deployment |
-| 17.4 | [ARM Templates vs Bicep](./Azure%20Resource%20Manager%20and%20Infrastructure%20as%20Code/ARM%20Templates%20vs%20Bicep/) | Differences between ARM templates and Bicep and when to use each |
+| 17.1 | [Azure Resource Manager and ARM Templates](./Azure%20Resource%20Manager%20and%20Infrastructure%20as%20Code/Azure%20Resource%20Manager%20and%20ARM%20Templates/) | ARM architecture, resource providers, resource types, resource management, template structure, parameters, variables, resources, outputs, expressions, and infrastructure deployments |
+| 17.2 | [Bicep](./Azure%20Resource%20Manager%20and%20Infrastructure%20as%20Code/Bicep/) | Bicep syntax, resources, parameters, variables, modules, outputs, infrastructure deployments, ARM Templates vs Bicep, and when to use each |
 
 ---
 
