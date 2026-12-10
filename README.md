@@ -303,16 +303,14 @@ This section covers Azure Resource Manager (ARM), ARM templates, Bicep, resource
 
 ## 18. Azure Functions
 
-This section covers Azure Functions — serverless computing, function apps, triggers, bindings, hosting, configuration, and scaling.
+This section covers Azure Functions — serverless computing, function apps, triggers, bindings, hosting, configuration, scaling, and deployment.
 
 📂 **[Explore → Azure Functions](./Azure%20Functions/)**
 
 | # | Sub-Topic | Description |
 |---|-----------|-------------|
-| 18.1 | [Introduction to Azure Functions](./Azure%20Functions/Introduction%20to%20Azure%20Functions/) | Serverless computing, Function Apps, functions, triggers, bindings, and core concepts |
-| 18.2 | [Function Triggers and Bindings](./Azure%20Functions/Function%20Triggers%20and%20Bindings/) | HTTP, Timer, Blob, Queue triggers, input/output bindings, and event-driven execution |
-| 18.3 | [Function App Configuration and Hosting](./Azure%20Functions/Function%20App%20Configuration%20and%20Hosting/) | Application settings, runtime configuration, hosting plans, scaling, and networking |
-| 18.4 | [Azure Functions Deployment](./Azure%20Functions/Azure%20Functions%20Deployment/) | Deploying functions, deployment methods, configuration, and basic deployment management |
+| 18.1 | [Azure Functions Fundamentals](./Azure%20Functions/Azure%20Functions%20Fundamentals/) | Serverless computing, Function Apps, functions, core concepts, HTTP, Timer, Blob and Queue triggers, input/output bindings, and event-driven execution |
+| 18.2 | [Azure Functions Configuration and Deployment](./Azure%20Functions/Azure%20Functions%20Configuration%20and%20Deployment/) | Application settings, runtime configuration, hosting plans, scaling, networking, deployment methods, and deployment management |
 
 ---
 
