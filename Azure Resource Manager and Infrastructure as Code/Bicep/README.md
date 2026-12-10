@@ -2,33 +2,27 @@
 
 ## What is Bicep?
 
-Bicep is a declarative Infrastructure as Code (IaC) language developed by Microsoft for deploying and managing Azure resources.
+Bicep is a declarative Infrastructure as Code (IaC) language developed by Microsoft to deploy and manage Azure resources.
 
-Bicep provides a simpler and more readable alternative to JSON-based ARM Templates.
+It provides a simpler and more readable alternative to JSON-based ARM Templates.
 
-Azure Resource Manager converts Bicep deployments into ARM-compatible JSON templates.
-
-```mermaid
-flowchart LR
-    A[Bicep File] --> B[Bicep Compiler]
-    B --> C[ARM Template - JSON]
-    C --> D[Azure Resource Manager]
-    D --> E[Azure Resources]
+```text
+Bicep File → ARM JSON Template → Azure Resource Manager → Azure Resources
 ```
+
+Bicep automatically compiles into ARM JSON Templates during deployment.
 
 ---
 
 ## Benefits of Bicep
 
 - Simple and readable syntax
-- Reduced code compared to ARM Templates
-- Declarative infrastructure management
+- Less code compared to ARM Templates
 - Automatic dependency management
 - Reusable modules
-- Strong type validation
-- IntelliSense support in Visual Studio Code
-- Integration with CI/CD pipelines
-- No separate infrastructure state file required
+- Repeatable infrastructure deployments
+- CI/CD integration
+- No separate state file required
 
 ---
 
@@ -36,29 +30,12 @@ flowchart LR
 
 Bicep files use the `.bicep` extension.
 
-```bicep
-param location string = resourceGroup().location
-
-var storageSku = 'Standard_LRS'
-
-resource storageAccount 'Microsoft.Storage/storageAccounts@2023-05-01' = {
-  name: 'demostorageaccount123'
-  location: location
-  sku: {
-    name: storageSku
-  }
-  kind: 'StorageV2'
-}
-
-output storageName string = storageAccount.name
-```
-
-| Component | Description |
+| Component | Purpose |
 |---|---|
 | param | Accepts deployment inputs |
-| var | Defines reusable values |
+| var | Stores reusable values |
 | resource | Defines Azure resources |
-| module | References reusable Bicep modules |
+| module | References reusable Bicep files |
 | output | Returns deployment information |
 | targetScope | Defines the deployment scope |
 
@@ -66,12 +43,11 @@ output storageName string = storageAccount.name
 
 ## Parameters
 
-Parameters accept input values during infrastructure deployment.
+Parameters accept input values during deployment.
 
 ```bicep
+param location string = 'centralindia'
 param storageAccountName string
-param location string = resourceGroup().location
-param instanceCount int = 2
 ```
 
 ### Parameter Types
@@ -80,105 +56,65 @@ param instanceCount int = 2
 |---|---|
 | string | Text values |
 | int | Integer values |
-| bool | Boolean values |
+| bool | True or false |
 | array | List of values |
 | object | Structured values |
 
 ### Parameter Decorators
 
-Decorators provide validation, descriptions, and additional configuration.
+Decorators provide additional validation and configuration.
 
 ```bicep
-@description('Azure deployment region')
-param location string = resourceGroup().location
-
+@description('Storage account SKU')
 @allowed([
   'Standard_LRS'
   'Standard_GRS'
-  'Standard_ZRS'
 ])
 param storageSku string = 'Standard_LRS'
-
-@secure()
-param adminPassword string
-
-@minValue(1)
-@maxValue(5)
-param instanceCount int = 2
 ```
 
-| Decorator | Purpose |
-|---|---|
-| @description() | Adds a parameter description |
-| @allowed() | Restricts accepted values |
-| @secure() | Protects sensitive parameter values |
-| @minValue() | Defines minimum numeric value |
-| @maxValue() | Defines maximum numeric value |
-| @minLength() | Defines minimum length |
-| @maxLength() | Defines maximum length |
+Use `@secure()` for sensitive parameters.
 
 ---
 
 ## Variables
 
-Variables store reusable values and expressions.
+Variables store reusable values inside a Bicep file.
 
 ```bicep
-var environment = 'dev'
 var storageSku = 'Standard_LRS'
+var environment = 'dev'
 var storageName = 'st${uniqueString(resourceGroup().id)}'
 ```
 
 Bicep supports string interpolation using `${}`.
 
-```bicep
-param environment string = 'dev'
-
-var vmName = 'vm-${environment}'
-```
-
-Result:
-
-```text
-vm-dev
-```
-
 ---
 
 ## Resources
 
-The resource declaration defines Azure infrastructure.
-
-### Syntax
-
-```bicep
-resource symbolicName 'ResourceProvider/ResourceType@APIVersion' = {
-  name: 'resource-name'
-  location: location
-  properties: {
-  }
-}
-```
-
-### Example
+Resources define the Azure infrastructure to be deployed.
 
 ```bicep
 resource storageAccount 'Microsoft.Storage/storageAccounts@2023-05-01' = {
-  name: 'demostorageaccount123'
+  name: 'stbicepdemo12345'
   location: resourceGroup().location
   sku: {
     name: 'Standard_LRS'
   }
   kind: 'StorageV2'
-  properties: {
-    supportsHttpsTrafficOnly: true
-    minimumTlsVersion: 'TLS1_2'
-    allowBlobPublicAccess: false
-  }
 }
 ```
 
-The symbolic name is used to reference the resource within the Bicep file.
+| Property | Description |
+|---|---|
+| resource | Declares an Azure resource |
+| storageAccount | Symbolic resource name |
+| Microsoft.Storage/storageAccounts | Resource type |
+| 2023-05-01 | API version |
+| name | Actual Azure resource name |
+| location | Deployment region |
+| sku | Storage redundancy configuration |
 
 ---
 
@@ -190,110 +126,97 @@ Outputs return information after deployment.
 output storageName string = storageAccount.name
 
 output storageId string = storageAccount.id
-
-output blobEndpoint string = storageAccount.properties.primaryEndpoints.blob
 ```
 
-Outputs are useful for:
-
-- Resource identification
-- Application configuration
-- CI/CD pipelines
-- Integration with other deployments
-
-Avoid returning sensitive information through regular outputs.
+Outputs can be used in other deployments and CI/CD pipelines.
 
 ---
 
 ## Bicep Functions
 
-Bicep provides built-in functions for infrastructure configuration.
-
 | Function | Purpose |
 |---|---|
-| resourceGroup() | Returns resource group information |
-| subscription() | Returns subscription information |
+| resourceGroup() | Retrieves resource group information |
+| subscription() | Retrieves subscription information |
 | uniqueString() | Generates a deterministic string |
 | resourceId() | Generates a resource ID |
 | length() | Returns the length of a value |
 | toLower() | Converts text to lowercase |
-| contains() | Checks whether a value exists |
-| empty() | Checks whether a value is empty |
-
-### Example
-
-```bicep
-var storageName = 'st${uniqueString(resourceGroup().id)}'
-
-var location = resourceGroup().location
-```
 
 ---
 
 ## Resource Dependencies
 
-Bicep automatically identifies dependencies when one resource references another resource.
+Bicep automatically identifies dependencies when one resource references another.
 
-```mermaid
-flowchart LR
-    A[Virtual Network] --> B[Subnet]
-    B --> C[Network Interface]
-    C --> D[Virtual Machine]
+```text
+Storage Account
+      ↓
+Blob Service
+      ↓
+Blob Container
 ```
 
-### Implicit Dependency
+Explicit dependencies can also be defined using `dependsOn`.
+
+Implicit dependencies are generally recommended.
+
+---
+
+## Bicep Modules
+
+Modules divide infrastructure code into smaller, reusable files.
+
+```text
+Infrastructure/
+├── main.bicep
+└── modules/
+    ├── storage.bicep
+    ├── network.bicep
+    └── compute.bicep
+```
+
+### Example
 
 ```bicep
-resource storageAccount 'Microsoft.Storage/storageAccounts@2023-05-01' = {
-  name: 'st${uniqueString(resourceGroup().id)}'
-  location: resourceGroup().location
-  sku: {
-    name: 'Standard_LRS'
+module storage './modules/storage.bicep' = {
+  name: 'storageDeployment'
+  params: {
+    location: resourceGroup().location
   }
-  kind: 'StorageV2'
-}
-
-resource blobService 'Microsoft.Storage/storageAccounts/blobServices@2023-05-01' = {
-  parent: storageAccount
-  name: 'default'
 }
 ```
 
-Bicep automatically deploys the storage account before the blob service.
-
-### Explicit Dependency
-
-Explicit dependencies can be configured using `dependsOn`.
-
-```bicep
-dependsOn: [
-  storageAccount
-]
-```
-
-Prefer implicit dependencies whenever possible.
+Modules improve code reusability and simplify infrastructure management.
 
 ---
 
-## Existing Resources
+## Bicep Parameter Files
 
-The `existing` keyword references resources that have already been deployed.
+Bicep supports `.bicepparam` files for environment-specific configurations.
 
 ```bicep
-resource existingStorage 'Microsoft.Storage/storageAccounts@2023-05-01' existing = {
-  name: 'existingstorage123'
-}
+using './main.bicep'
 
-output storageId string = existingStorage.id
+param location = 'centralindia'
+param storageSku = 'Standard_LRS'
 ```
 
-Bicep references the existing resource without creating or modifying it.
+Example:
+
+```text
+Infrastructure/
+├── main.bicep
+├── dev.bicepparam
+├── test.bicepparam
+└── prod.bicepparam
+```
 
 ---
 
-## Conditional Deployments
+## Conditional Deployments and Loops
 
-Conditional deployments create resources only when a specified condition is true.
+Conditions deploy resources only when a specified condition is true.
 
 ```bicep
 param deployStorage bool = true
@@ -308,76 +231,17 @@ resource storageAccount 'Microsoft.Storage/storageAccounts@2023-05-01' = if (dep
 }
 ```
 
-If `deployStorage` is false, the storage account is not deployed.
-
----
-
-## Loops
-
-Loops allow multiple resources to be created using a single resource declaration.
+Loops allow multiple resources to be deployed using a single declaration.
 
 ```bicep
-param storageCount int = 2
-
-resource storageAccounts 'Microsoft.Storage/storageAccounts@2023-05-01' = [for i in range(0, storageCount): {
-  name: 'st${uniqueString(resourceGroup().id)}${i}'
-  location: resourceGroup().location
-  sku: {
-    name: 'Standard_LRS'
-  }
-  kind: 'StorageV2'
-}]
-```
-
-This example creates two storage accounts.
-
----
-
-## Bicep Modules
-
-Modules allow infrastructure code to be divided into smaller, reusable files.
-
-```mermaid
-flowchart TD
-    A[main.bicep] --> B[network.bicep]
-    A --> C[storage.bicep]
-    A --> D[compute.bicep]
-    B --> E[Virtual Network]
-    C --> F[Storage Account]
-    D --> G[Virtual Machine]
-```
-
-### Benefits of Modules
-
-- Code reusability
-- Modular infrastructure management
-- Reduced code duplication
-- Easier maintenance
-- Consistent infrastructure deployments
-
-### Module Syntax
-
-```bicep
-module storage './modules/storage.bicep' = {
-  name: 'storageDeployment'
-  params: {
-    location: resourceGroup().location
-    storageSku: 'Standard_LRS'
-  }
-}
-```
-
-Module outputs can be accessed using:
-
-```bicep
-output storageName string = storage.outputs.storageName
+var numbers = [for i in range(0, 3): i]
 ```
 
 ---
 
 ## Deployment Scopes
 
-Bicep supports multiple Azure deployment scopes.
+Bicep supports four deployment scopes.
 
 | Scope | Configuration |
 |---|---|
@@ -386,37 +250,7 @@ Bicep supports multiple Azure deployment scopes.
 | Management Group | targetScope = 'managementGroup' |
 | Tenant | targetScope = 'tenant' |
 
-Example:
-
-```bicep
-targetScope = 'resourceGroup'
-```
-
-Resource group is the default deployment scope.
-
----
-
-## Bicep Parameter Files
-
-Bicep supports dedicated parameter files using the `.bicepparam` extension.
-
-```bicep
-using './main.bicep'
-
-param location = 'centralindia'
-param storageSku = 'Standard_LRS'
-param environment = 'dev'
-```
-
-Parameter files allow the same infrastructure code to be reused across multiple environments.
-
-```text
-Infrastructure/
-├── main.bicep
-├── dev.bicepparam
-├── test.bicepparam
-└── prod.bicepparam
-```
+Resource Group is the default deployment scope.
 
 ---
 
@@ -424,27 +258,22 @@ Infrastructure/
 
 | Feature | ARM Templates | Bicep |
 |---|---|---|
-| Language | JSON | Bicep DSL |
+| Language | JSON | Bicep |
 | File Extension | .json | .bicep |
-| Syntax | Verbose | Simple and readable |
-| Parameters | Supported | Supported |
-| Variables | Supported | Supported |
-| Outputs | Supported | Supported |
-| Reusability | Nested and linked templates | Modules |
-| Dependencies | Explicit and implicit | Primarily implicit |
-| Deployment Engine | Azure Resource Manager | Azure Resource Manager |
+| Syntax | Complex | Simple |
+| Code Length | More | Less |
+| Reusability | Nested templates | Modules |
+| Dependency Management | Explicit and implicit | Primarily implicit |
 | State File | Not required | Not required |
-| Learning Curve | Relatively higher | Relatively lower |
+| Deployment Engine | ARM | ARM |
 
 ### ARM Template Example
 
 ```json
-{
-  "parameters": {
-    "location": {
-      "type": "string",
-      "defaultValue": "[resourceGroup().location]"
-    }
+"parameters": {
+  "location": {
+    "type": "string",
+    "defaultValue": "centralindia"
   }
 }
 ```
@@ -452,19 +281,11 @@ Infrastructure/
 ### Bicep Equivalent
 
 ```bicep
-param location string = resourceGroup().location
+param location string = 'centralindia'
 ```
 
-### When to Use Each
-
-| Scenario | Recommended Option |
-|---|---|
-| Existing JSON-based infrastructure | ARM Templates |
-| New Azure-native infrastructure | Bicep |
-| Reusable infrastructure components | Bicep Modules |
-| Maintaining existing ARM deployments | ARM Templates or migrate to Bicep |
-
-Bicep is generally recommended for new Azure-native infrastructure deployments.
+Bicep is recommended for new Azure-native infrastructure deployments.
+ARM Templates can still be used for existing JSON-based infrastructure.
 
 ---
 
@@ -472,114 +293,78 @@ Bicep is generally recommended for new Azure-native infrastructure deployments.
 
 ### Objective
 
-Deploy an Azure Storage Account using Bicep with parameters,
-variables, modules, outputs, and deployment validation.
+Create an Azure Storage Account using Bicep and deploy it
+through the Azure Portal.
 
 ### Lab Architecture
 
-```mermaid
-flowchart TD
-    A[main.bicep] --> B[storage.bicep Module]
-    C[dev.bicepparam] --> A
-    B --> D[Azure Resource Manager]
-    D --> E[Resource Group]
-    E --> F[Storage Account]
-    F --> G[Blob Container]
-    F --> H[Deployment Outputs]
+```text
+Bicep File
+     ↓
+ARM JSON Template
+     ↓
+Azure Portal Deployment
+     ↓
+Storage Account
+     ↓
+Blob Container
 ```
+
+> [!NOTE]
+> The Azure Portal custom template editor accepts ARM JSON
+> Templates rather than raw Bicep code. This lab uses the
+> Bicep Playground to convert Bicep into JSON without CLI commands.
 
 ---
 
-### Step 1: Install Azure CLI and Bicep
+### Step 1: Create a Resource Group
 
-Verify Azure CLI:
-
-```bash
-az version
-```
-
-Install Bicep:
-
-```bash
-az bicep install
-```
-
-Verify the installation:
-
-```bash
-az bicep version
-```
-
-Upgrade Bicep if required:
-
-```bash
-az bicep upgrade
-```
-
-For Visual Studio Code, install the Microsoft Bicep extension
-for syntax highlighting, IntelliSense, and validation.
-
----
-
-### Step 2: Login to Azure
-
-```bash
-az login
-```
-
-Verify the subscription:
-
-```bash
-az account show --output table
-```
-
----
-
-### Step 3: Create a Resource Group
-
-```bash
-az group create --name rg-bicep-demo --location centralindia
-```
-
----
-
-### Step 4: Create the Project Structure
+Navigate to:
 
 ```text
-Bicep-Lab/
-├── main.bicep
-├── dev.bicepparam
-└── modules/
-    └── storage.bicep
+Azure Portal
+    └── Resource Groups
+          └── Create
 ```
+
+Configure:
+
+| Configuration | Value |
+|---|---|
+| Resource Group | rg-bicep-demo |
+| Region | Central India |
+
+Select **Review + create** and **Create**.
 
 ---
 
-### Step 5: Create the Storage Module
+### Step 2: Open Bicep Playground
 
-Create:
+Open:
 
-```text
-modules/storage.bicep
-```
+https://aka.ms/bicepdemo
 
-Add the following content:
+Bicep Playground allows you to write Bicep code and view
+the generated ARM JSON Template directly in the browser.
+
+No local Bicep installation is required.
+
+---
+
+### Step 3: Create the Bicep Template
+
+Replace the existing Bicep code with:
 
 ```bicep
+targetScope = 'resourceGroup'
+
 @description('Azure deployment region')
-param location string
+param location string = resourceGroup().location
 
 @description('Storage account name')
 param storageAccountName string
 
-@allowed([
-  'Standard_LRS'
-  'Standard_GRS'
-  'Standard_ZRS'
-])
-param storageSku string = 'Standard_LRS'
-
-param containerName string = 'app-data'
+var storageSku = 'Standard_LRS'
 
 resource storageAccount 'Microsoft.Storage/storageAccounts@2023-05-01' = {
   name: storageAccountName
@@ -602,7 +387,7 @@ resource blobService 'Microsoft.Storage/storageAccounts/blobServices@2023-05-01'
 
 resource blobContainer 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01' = {
   parent: blobService
-  name: containerName
+  name: 'app-data'
   properties: {
     publicAccess: 'None'
   }
@@ -610,231 +395,142 @@ resource blobContainer 'Microsoft.Storage/storageAccounts/blobServices/container
 
 output storageName string = storageAccount.name
 output storageId string = storageAccount.id
-output blobEndpoint string = storageAccount.properties.primaryEndpoints.blob
 output containerName string = blobContainer.name
 ```
 
-This module creates a storage account and a private blob container.
+This template creates:
+
+- Storage Account
+- Blob Service
+- Private Blob Container
+- Deployment Outputs
 
 ---
 
-### Step 6: Create the Main Bicep File
+### Step 4: Convert Bicep to ARM Template
 
-Create:
+The Bicep Playground automatically generates the equivalent
+ARM JSON Template.
+
+Copy the generated JSON code.
+
+This demonstrates how Bicep compiles into ARM Templates.
+
+---
+
+### Step 5: Open Custom Template Deployment
+
+Navigate to Azure Portal and search for:
 
 ```text
-main.bicep
+Deploy a custom template
 ```
 
-Add the following content:
-
-```bicep
-targetScope = 'resourceGroup'
-
-@description('Azure deployment region')
-param location string = resourceGroup().location
-
-@allowed([
-  'dev'
-  'test'
-  'prod'
-])
-param environment string = 'dev'
-
-@allowed([
-  'Standard_LRS'
-  'Standard_GRS'
-  'Standard_ZRS'
-])
-param storageSku string = 'Standard_LRS'
-
-var storageAccountName = 'st${environment}${uniqueString(resourceGroup().id)}'
-
-module storage './modules/storage.bicep' = {
-  name: 'storageDeployment'
-  params: {
-    location: location
-    storageAccountName: storageAccountName
-    storageSku: storageSku
-    containerName: 'app-data'
-  }
-}
-
-output storageName string = storage.outputs.storageName
-output storageId string = storage.outputs.storageId
-output blobEndpoint string = storage.outputs.blobEndpoint
-output containerName string = storage.outputs.containerName
-```
-
-The main Bicep file calls the storage module and passes the
-required parameters.
-
----
-
-### Step 7: Create the Parameter File
-
-Create:
+Select:
 
 ```text
-dev.bicepparam
+Build your own template in the editor
 ```
 
-Add:
+Remove the existing content and paste the generated ARM JSON Template.
 
-```bicep
-using './main.bicep'
-
-param location = 'centralindia'
-param environment = 'dev'
-param storageSku = 'Standard_LRS'
-```
+Select **Save**.
 
 ---
 
-### Step 8: Build the Bicep File
+### Step 6: Configure Deployment Parameters
 
-Convert Bicep into an ARM JSON Template.
-
-```bash
-az bicep build --file main.bicep
-```
-
-Generated file:
-
-```text
-main.json
-```
-
-This demonstrates how Bicep compiles into an ARM Template.
-
-You do not need to manually build Bicep before deploying it
-using Azure CLI.
-
----
-
-### Step 9: Validate the Deployment
-
-```bash
-az deployment group validate --resource-group rg-bicep-demo --parameters dev.bicepparam
-```
-
-Validation checks the deployment configuration without
-creating the infrastructure.
-
----
-
-### Step 10: Preview Infrastructure Changes
-
-```bash
-az deployment group what-if --resource-group rg-bicep-demo --parameters dev.bicepparam
-```
-
-Review the expected infrastructure changes.
-
-Expected resources:
-
-```text
-Storage Account
-Blob Service
-Blob Container
-Nested Module Deployment
-```
-
----
-
-### Step 11: Deploy the Infrastructure
-
-```bash
-az deployment group create --name bicep-storage-deployment --resource-group rg-bicep-demo --parameters dev.bicepparam
-```
-
-Azure CLI compiles the Bicep file and submits the deployment
-to Azure Resource Manager.
-
----
-
-### Step 12: Verify the Deployment
-
-List the storage accounts:
-
-```bash
-az storage account list --resource-group rg-bicep-demo --output table
-```
-
-Check deployment status:
-
-```bash
-az deployment group show --resource-group rg-bicep-demo --name bicep-storage-deployment --query properties.provisioningState --output tsv
-```
-
-Expected output:
-
-```text
-Succeeded
-```
-
-Retrieve deployment outputs:
-
-```bash
-az deployment group show --resource-group rg-bicep-demo --name bicep-storage-deployment --query properties.outputs --output json
-```
-
-Verify through Azure Portal:
-
-```text
-Azure Portal
-    └── Resource Groups
-          └── rg-bicep-demo
-                ├── Storage Account
-                │     └── Containers
-                │           └── app-data
-                └── Deployments
-                      ├── bicep-storage-deployment
-                      └── storageDeployment
-```
-
----
-
-### Step 13: Test Idempotency
-
-Run the same deployment again:
-
-```bash
-az deployment group create --name bicep-storage-deployment --resource-group rg-bicep-demo --parameters dev.bicepparam
-```
-
-Bicep maintains the desired infrastructure configuration
-without creating duplicate storage accounts.
-
----
-
-### Step 14: Convert ARM Template to Bicep
-
-Use the ARM Template created in Section 17.1.
-
-```bash
-az bicep decompile --file azuredeploy.json
-```
-
-Generated file:
-
-```text
-azuredeploy.bicep
-```
-
-Review the generated Bicep file.
+| Configuration | Value |
+|---|---|
+| Subscription | Your Azure Subscription |
+| Resource Group | rg-bicep-demo |
+| Region | Central India |
+| Storage Account Name | stbicepdemo12345 |
+| Location | centralindia |
 
 > [!NOTE]
-> Decompilation may require manual corrections.
-> Not every ARM Template can be converted perfectly.
+> Storage Account names must be globally unique.
+> Change the example name if it is unavailable.
 
 ---
 
-### Step 15: Clean Up Resources
+### Step 7: Validate and Deploy
 
-```bash
-az group delete --name rg-bicep-demo --yes --no-wait
+Select:
+
+```text
+Review + create
 ```
+
+After successful validation, select **Create**.
+
+Wait until the deployment is completed.
+
+---
+
+### Step 8: Verify the Resources
+
+Navigate to:
+
+```text
+Resource Groups
+    └── rg-bicep-demo
+          └── Storage Account
+                └── Containers
+                      └── app-data
+```
+
+Verify:
+
+- Storage Account name
+- Region
+- Storage redundancy
+- Blob Container
+- Security configuration
+
+---
+
+### Step 9: Verify Deployment Outputs
+
+Navigate to:
+
+```text
+Resource Group
+    └── Deployments
+          └── Select Deployment
+                └── Outputs
+```
+
+Verify the following outputs:
+
+| Output | Expected Value |
+|---|---|
+| storageName | stbicepdemo12345 |
+| storageId | Azure Storage Account Resource ID |
+| containerName | app-data |
+
+---
+
+### Step 10: Test Idempotency
+
+Deploy the same template again using the same parameters.
+
+Azure maintains or updates the existing resource configuration
+instead of creating duplicate resources.
+
+---
+
+### Step 11: Clean Up Resources
+
+Navigate to:
+
+```text
+Resource Groups
+    └── rg-bicep-demo
+          └── Delete resource group
+```
+
+Confirm the deletion.
 
 > [!NOTE]
 > Bicep does not have a separate deployment charge.
@@ -845,43 +541,33 @@ az group delete --name rg-bicep-demo --yes --no-wait
 ## Best Practices
 
 - Use parameters for environment-specific configurations.
-- Use variables for reusable expressions.
-- Organize infrastructure using modules.
-- Maintain separate parameter files for each environment.
-- Use secure parameters for sensitive information.
+- Use modules for reusable infrastructure.
+- Avoid hardcoding credentials.
 - Prefer implicit resource dependencies.
-- Use supported resource API versions.
-- Validate deployments before execution.
-- Use What-If to preview infrastructure changes.
+- Validate templates before deployment.
 - Store Bicep files in Git repositories.
-- Integrate Bicep deployments with CI/CD pipelines.
+- Integrate deployments with CI/CD pipelines.
 
 ---
 
 ## Key Takeaways
 
-- Bicep is a declarative Infrastructure as Code language for Azure.
+- Bicep is a declarative IaC language for Azure.
 - Bicep compiles into ARM JSON Templates.
 - Parameters accept deployment inputs.
 - Variables store reusable values.
-- Resources define Azure infrastructure.
+- Resources define infrastructure.
 - Outputs return deployment information.
-- Modules enable reusable infrastructure components.
-- Loops and conditions support dynamic deployments.
-- Bicep automatically manages implicit resource dependencies.
-- Bicep parameter files support multiple environments.
-- What-If previews infrastructure changes.
-- Bicep provides simpler syntax compared to ARM Templates.
+- Modules provide reusable infrastructure components.
+- Bicep provides simpler syntax than ARM Templates.
+- Azure Resource Manager handles the actual deployment.
 
 ---
 
 ## References
 
 - [Bicep Overview](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview)
-- [Install Bicep](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/install)
 - [Bicep File Structure](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/file)
-- [Bicep Parameters](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/parameters)
 - [Bicep Modules](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/modules)
 - [Bicep Parameter Files](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/parameter-files)
-- [Deploy Bicep Using Azure CLI](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-cli)
-- [ARM Template to Bicep](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/decompile)
+- [Bicep Playground](https://aka.ms/bicepdemo)
