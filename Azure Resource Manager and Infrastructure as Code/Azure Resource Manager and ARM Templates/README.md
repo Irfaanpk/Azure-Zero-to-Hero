@@ -2,178 +2,79 @@
 
 ## What is Azure Resource Manager (ARM)?
 
-Azure Resource Manager (ARM) is the deployment and management service of Microsoft Azure.
+Azure Resource Manager (ARM) is the centralized deployment and management service of Microsoft Azure.
 
-It provides a centralized management layer for creating, updating, deleting, and managing Azure resources.
-
-Whenever you create a resource using Azure Portal, Azure CLI, PowerShell, ARM Templates, or Bicep, the request passes through Azure Resource Manager.
-
----
-
-## Azure Resource Manager Architecture
+Whenever you create, update, or delete resources using Azure Portal, Azure CLI, PowerShell, ARM Templates, or Bicep, the management request passes through ARM.
 
 ```mermaid
-flowchart TD
-    A[Azure Portal] --> F[Azure Resource Manager]
-    B[Azure CLI] --> F
-    C[Azure PowerShell] --> F
-    D[ARM Templates] --> F
-    E[Bicep] --> F
-    F --> G[Authentication and Authorization]
-    G --> H[Azure Policy and Resource Locks]
-    H --> I[Resource Providers]
-    I --> J[Virtual Machines]
-    I --> K[Storage Accounts]
-    I --> L[Virtual Networks]
-    I --> M[Databases]
+%%{init: {"flowchart": {"htmlLabels": false, "padding": 25}}}%%
+flowchart LR
+    A["Portal"] --> D["ARM"]
+    B["CLI"] --> D
+    C["PowerShell"] --> D
+    D --> E["Resources"]
 ```
 
-### How ARM Works
-
-1. The user submits a resource management request.
-2. Microsoft Entra ID authenticates the user.
-3. ARM validates authorization and applicable policies.
-4. ARM forwards the request to the appropriate resource provider.
-5. The resource provider performs the requested operation.
-6. The result is returned to the user.
-
----
-
-## Benefits of Azure Resource Manager
+### Benefits
 
 - Centralized resource management
+- Automated infrastructure deployment
 - Role-Based Access Control (RBAC)
-- Infrastructure as Code (IaC)
-- Resource tagging
-- Resource locks
+- Resource tagging and locks
 - Azure Policy enforcement
 - Consistent and repeatable deployments
-- Resource dependency management
 
 ---
 
 ## Azure Resource Hierarchy
 
-```mermaid
-flowchart TD
-    A[Management Group] --> B[Subscription]
-    B --> C[Resource Group]
-    C --> D[Virtual Machine]
-    C --> E[Storage Account]
-    C --> F[Virtual Network]
-```
-
-| Component | Description |
-|---|---|
-| Management Group | Organizes multiple subscriptions |
-| Subscription | Billing and resource management boundary |
-| Resource Group | Logical container for Azure resources |
-| Resource | Individual Azure service or component |
-
----
-
-## Resource Providers
-
-A Resource Provider is an Azure service responsible for managing specific types of resources.
-
-| Resource Provider | Resources |
-|---|---|
-| Microsoft.Compute | Virtual Machines, Managed Disks, VMSS |
-| Microsoft.Network | VNets, NSGs, Load Balancers |
-| Microsoft.Storage | Storage Accounts |
-| Microsoft.Web | App Services, Function Apps |
-| Microsoft.ContainerService | AKS |
-| Microsoft.KeyVault | Key Vaults |
-| Microsoft.Sql | Azure SQL Databases |
-| Microsoft.RecoveryServices | Recovery Services Vaults |
-| Microsoft.Insights | Monitoring and Diagnostic Settings |
-
-### List Resource Providers
-
-```bash
-az provider list --output table
-```
-
-### Check Resource Provider Registration
-
-```bash
-az provider show \
-  --namespace Microsoft.Compute \
-  --query registrationState \
-  --output tsv
-```
-
-### Register a Resource Provider
-
-```bash
-az provider register --namespace Microsoft.Compute
+```text
+Management Group
+    └── Subscription
+          └── Resource Group
+                ├── Virtual Machine
+                ├── Storage Account
+                └── Virtual Network
 ```
 
 ---
 
-## Resource Types
+## Resource Providers and Resource Types
 
-A resource type identifies a specific resource managed by a resource provider.
+A Resource Provider is an Azure service responsible for managing specific resource types.
 
-### Syntax
+A Resource Type identifies a particular type of Azure resource.
 
-```text
-ResourceProvider/ResourceType
-```
-
-### Examples
-
-| Resource | Resource Type |
+| Resource Provider | Resource Type |
 |---|---|
-| Virtual Machine | Microsoft.Compute/virtualMachines |
-| Storage Account | Microsoft.Storage/storageAccounts |
-| Virtual Network | Microsoft.Network/virtualNetworks |
-| Network Security Group | Microsoft.Network/networkSecurityGroups |
-| Key Vault | Microsoft.KeyVault/vaults |
-| AKS | Microsoft.ContainerService/managedClusters |
+| Microsoft.Compute | virtualMachines |
+| Microsoft.Network | virtualNetworks |
+| Microsoft.Storage | storageAccounts |
+| Microsoft.Web | sites |
+| Microsoft.KeyVault | vaults |
+| Microsoft.Sql | servers |
 
----
-
-## Azure Resource ID
-
-Every Azure resource has a unique Resource ID.
-
-### Syntax
+Example:
 
 ```text
-/subscriptions/{subscription-id}
-/resourceGroups/{resource-group}
-/providers/{resource-provider}/{resource-type}/{resource-name}
+Microsoft.Compute/virtualMachines
 ```
 
-### Example
-
-```text
-/subscriptions/12345678-xxxx-xxxx-xxxx-123456789012/resourceGroups/rg-demo/providers/Microsoft.Compute/virtualMachines/demo-vm
-```
-
-Resource IDs are used for resource identification, permissions, monitoring, and infrastructure deployments.
+- Resource Provider: Microsoft.Compute
+- Resource Type: virtualMachines
 
 ---
 
 ## Infrastructure as Code (IaC)
 
-Infrastructure as Code is the practice of creating and managing infrastructure using configuration files instead of manually configuring resources.
-
-```mermaid
-flowchart LR
-    A[Infrastructure Code] --> B[Azure Resource Manager]
-    B --> C[Virtual Machines]
-    B --> D[Storage Accounts]
-    B --> E[Virtual Networks]
-```
+Infrastructure as Code is the practice of creating and managing infrastructure using configuration files instead of manually creating resources.
 
 ### Benefits
 
 - Automation
-- Repeatable deployments
 - Version control
 - Reduced manual errors
+- Repeatable deployments
 - Consistent environments
 - CI/CD integration
 
@@ -183,21 +84,9 @@ flowchart LR
 
 | Declarative | Imperative |
 |---|---|
-| Defines what infrastructure is required | Defines how to create infrastructure |
+| Defines what to create | Defines how to create |
 | Focuses on desired state | Focuses on execution steps |
-| ARM Templates, Bicep, Terraform | Azure CLI scripts, PowerShell scripts |
-
-Example:
-
-```text
-Declarative:
-I need a storage account with Standard_LRS.
-
-Imperative:
-Execute a command to create a storage account.
-```
-
-ARM Templates use a declarative approach.
+| ARM Templates, Bicep, Terraform | Azure CLI and PowerShell scripts |
 
 ---
 
@@ -205,28 +94,15 @@ ARM Templates use a declarative approach.
 
 An ARM Template is a JSON-based configuration file used to define and deploy Azure infrastructure.
 
-ARM Templates describe the desired configuration of Azure resources.
+ARM Templates follow a declarative approach.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false, "padding": 25}}}%%
 flowchart LR
-    A[ARM Template - JSON] --> B[Azure Resource Manager]
-    B --> C[Validate Template]
-    C --> D[Resolve Dependencies]
-    D --> E[Deploy Resources]
+    A["JSON"] --> B["ARM"]
+    B --> C["Validate"]
+    C --> D["Deploy"]
 ```
-
-### Features
-
-- Declarative syntax
-- Repeatable deployments
-- Parameterized configurations
-- Automatic dependency management
-- Deployment validation
-- Idempotent deployments
-- CI/CD integration
-
-Idempotency means deploying the same template multiple times
-generally maintains the same desired resource configuration.
 
 ---
 
@@ -243,81 +119,49 @@ generally maintains the same desired resource configuration.
 }
 ```
 
-| Component | Description |
+| Component | Purpose |
 |---|---|
 | $schema | Defines the template schema |
-| contentVersion | Identifies the template version |
-| parameters | Accepts input values |
+| contentVersion | Defines the template version |
+| parameters | Accepts deployment inputs |
 | variables | Stores reusable values |
 | resources | Defines Azure resources |
-| outputs | Returns values after deployment |
-| functions | Defines custom reusable functions, if required |
+| outputs | Returns deployment information |
 
 ---
 
 ## Parameters
 
-Parameters allow users to provide different values during deployment.
+Parameters accept input values during deployment.
 
 ```json
 "parameters": {
-  "storageAccountName": {
-    "type": "string"
-  },
   "location": {
     "type": "string",
-    "defaultValue": "[resourceGroup().location]"
+    "defaultValue": "centralindia"
   }
 }
 ```
 
-### Supported Parameter Types
-
-| Type | Purpose |
-|---|---|
-| string | Text values |
-| int | Integer values |
-| bool | True or false |
-| array | List of values |
-| object | Structured values |
-| secureString | Sensitive text values |
-| secureObject | Sensitive structured values |
-
-Use secureString or secureObject for sensitive inputs.
-Do not expose sensitive values through deployment outputs.
+Parameters allow the same template to be reused across different environments.
 
 ---
 
 ## Variables
 
-Variables store reusable values and expressions inside the template.
+Variables store reusable values inside the template.
 
 ```json
 "variables": {
-  "storageSku": "Standard_LRS",
-  "storageKind": "StorageV2"
+  "storageSku": "Standard_LRS"
 }
 ```
-
-Reference a variable:
-
-```json
-"[variables('storageSku')]"
-```
-
-### Parameters vs Variables
-
-| Parameters | Variables |
-|---|---|
-| Accept deployment inputs | Store internal reusable values |
-| Can be supplied during deployment | Defined inside the template |
-| Customize deployments | Simplify template configuration |
 
 ---
 
 ## Resources
 
-The resources section defines the Azure resources to be deployed.
+The resources section defines the Azure infrastructure to be deployed.
 
 ```json
 "resources": [
@@ -327,25 +171,12 @@ The resources section defines the Azure resources to be deployed.
     "name": "[parameters('storageAccountName')]",
     "location": "[parameters('location')]",
     "sku": {
-      "name": "Standard_LRS"
+      "name": "[variables('storageSku')]"
     },
-    "kind": "StorageV2",
-    "properties": {
-      "supportsHttpsTrafficOnly": true
-    }
+    "kind": "StorageV2"
   }
 ]
 ```
-
-| Property | Description |
-|---|---|
-| type | Azure resource type |
-| apiVersion | Resource provider API version |
-| name | Resource name |
-| location | Deployment region |
-| sku | Pricing or performance configuration |
-| kind | Resource category |
-| properties | Resource-specific configuration |
 
 ---
 
@@ -362,110 +193,75 @@ Outputs return information after deployment.
 }
 ```
 
-Outputs can return resource names, resource IDs, endpoints,
-and other non-sensitive deployment information.
-
 ---
 
 ## ARM Template Expressions and Functions
 
 ARM expressions are enclosed within square brackets.
 
-```json
-"[parameters('location')]"
-```
-
-### Common ARM Functions
-
 | Function | Purpose |
 |---|---|
-| parameters() | Retrieves a parameter value |
-| variables() | Retrieves a variable value |
+| parameters() | Retrieves parameter values |
+| variables() | Retrieves variable values |
 | resourceGroup() | Retrieves resource group information |
 | subscription() | Retrieves subscription information |
 | resourceId() | Generates a resource ID |
 | concat() | Combines strings |
 | uniqueString() | Generates a deterministic string |
-| reference() | Retrieves resource runtime properties |
-| length() | Returns the length of a value |
 
-### Examples
+Example:
 
 ```json
 "[resourceGroup().location]"
-```
-
-```json
-"[concat('st', uniqueString(resourceGroup().id))]"
-```
-
-```json
-"[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]"
 ```
 
 ---
 
 ## Resource Dependencies
 
-Resource dependencies ensure resources are deployed in the required order.
+Resource dependencies determine the order in which resources are deployed.
 
-For example, a network interface may depend on a virtual network,
-and a virtual machine may depend on the network interface.
-
-```mermaid
-flowchart LR
-    A[Virtual Network] --> B[Network Interface]
-    B --> C[Virtual Machine]
+```text
+Virtual Network
+      ↓
+Network Interface
+      ↓
+Virtual Machine
 ```
 
 Explicit dependencies can be defined using `dependsOn`.
 
-```json
-"dependsOn": [
-  "[resourceId('Microsoft.Network/virtualNetworks', 'demo-vnet')]"
-]
-```
-
-ARM also supports implicit dependencies in certain resource references.
-
-Independent resources can be deployed in parallel.
+ARM also supports implicit dependencies through supported resource references.
 
 ---
 
 ## Deployment Scopes
 
-ARM Templates support deployments at different Azure management levels.
+ARM Templates support deployments at different management levels.
 
-| Scope | Azure CLI Command |
-|---|---|
-| Resource Group | az deployment group create |
-| Subscription | az deployment sub create |
-| Management Group | az deployment mg create |
-| Tenant | az deployment tenant create |
-
-Resource group deployment is commonly used for application infrastructure.
+- Resource Group
+- Subscription
+- Management Group
+- Tenant
 
 ---
 
-## ARM Deployment Modes
+## Deployment Modes
 
 | Mode | Description |
 |---|---|
-| Incremental | Deploys or updates defined resources without deleting unrelated resources |
-| Complete | Can delete existing resources not defined in the template at the deployment scope |
+| Incremental | Creates or updates defined resources without deleting unrelated resources |
+| Complete | Can delete existing resources not defined in the template |
 
 Incremental mode is the default and recommended deployment mode.
 
 > [!WARNING]
 > Complete mode can delete existing resources.
-> Microsoft recommends deployment stacks for managing resource
-> deletions instead of relying on complete mode.
+> Deployment stacks are recommended for managing resource deletions.
 
 ---
 
 ## ARM Template Deployment Methods
-
-ARM Templates can be deployed using:
 
 - Azure Portal
 - Azure CLI
@@ -479,84 +275,88 @@ ARM Templates can be deployed using:
 
 ### Objective
 
-Deploy an Azure Storage Account using an ARM Template with
-parameters, variables, expressions, resources, and outputs.
+Deploy an Azure Storage Account using an ARM Template through
+the Azure Portal without using Azure CLI or PowerShell.
 
 ### Lab Architecture
 
-```mermaid
-flowchart LR
-    A[ARM Template] --> C[Azure Resource Manager]
-    B[Parameters File] --> C
-    C --> D[Resource Group]
-    D --> E[Storage Account]
-    E --> F[Deployment Outputs]
+```text
+ARM Template
+      ↓
+Azure Resource Manager
+      ↓
+Resource Group
+      ↓
+Storage Account
 ```
 
 ---
 
-### Step 1: Login to Azure
+### Step 1: Create a Resource Group
 
-```bash
-az login
+Navigate to:
+
+```text
+Azure Portal
+    └── Resource Groups
+          └── Create
 ```
 
-Verify the subscription:
+Configure:
 
-```bash
-az account show --output table
-```
+| Configuration | Value |
+|---|---|
+| Resource Group | rg-arm-demo |
+| Region | Central India |
+
+Select **Review + create** and **Create**.
 
 ---
 
-### Step 2: Create a Resource Group
+### Step 2: Open Custom Template Deployment
 
-```bash
-az group create --name rg-arm-demo --location centralindia
+Search for:
+
+```text
+Deploy a custom template
+```
+
+Select:
+
+```text
+Build your own template in the editor
 ```
 
 ---
 
 ### Step 3: Create the ARM Template
 
-Create a file named:
-
-```text
-azuredeploy.json
-```
-
-Add the following content:
+Remove the existing template content and paste the following JSON:
 
 ```json
 {
   "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
   "contentVersion": "1.0.0.0",
   "parameters": {
+    "storageAccountName": {
+      "type": "string"
+    },
     "location": {
       "type": "string",
       "defaultValue": "[resourceGroup().location]"
-    },
-    "storageSku": {
-      "type": "string",
-      "defaultValue": "Standard_LRS",
-      "allowedValues": [
-        "Standard_LRS",
-        "Standard_GRS",
-        "Standard_ZRS"
-      ]
     }
   },
   "variables": {
-    "storageAccountName": "[concat('st', uniqueString(resourceGroup().id))]"
+    "storageSku": "Standard_LRS"
   },
   "resources": [
     {
       "type": "Microsoft.Storage/storageAccounts",
       "apiVersion": "2023-05-01",
-      "name": "[variables('storageAccountName')]",
+      "name": "[parameters('storageAccountName')]",
       "location": "[parameters('location')]",
       "sku": {
-        "name": "[parameters('storageSku')]"
+        "name": "[variables('storageSku')]"
       },
       "kind": "StorageV2",
       "properties": {
@@ -567,125 +367,53 @@ Add the following content:
     }
   ],
   "outputs": {
-    "storageAccountName": {
+    "storageName": {
       "type": "string",
-      "value": "[variables('storageAccountName')]"
-    },
-    "storageAccountId": {
-      "type": "string",
-      "value": "[resourceId('Microsoft.Storage/storageAccounts', variables('storageAccountName'))]"
+      "value": "[parameters('storageAccountName')]"
     }
   }
 }
 ```
 
-The `uniqueString()` function generates a deterministic suffix
-based on the resource group ID to reduce storage account naming conflicts.
+Select **Save**.
 
 ---
 
-### Step 4: Create a Parameters File
+### Step 4: Configure Deployment Parameters
 
-Create a file named:
+Configure:
 
-```text
-azuredeploy.parameters.json
-```
-
-Add the following content:
-
-```json
-{
-  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
-  "contentVersion": "1.0.0.0",
-  "parameters": {
-    "storageSku": {
-      "value": "Standard_LRS"
-    },
-    "location": {
-      "value": "centralindia"
-    }
-  }
-}
-```
-
-### Project Structure
-
-```text
-ARM-Template-Lab/
-├── azuredeploy.json
-└── azuredeploy.parameters.json
-```
-
----
-
-### Step 5: Validate the ARM Template
-
-```bash
-az deployment group validate --resource-group rg-arm-demo --template-file azuredeploy.json --parameters @azuredeploy.parameters.json
-```
-
-Validation checks the template and deployment configuration
-without provisioning the resources.
-
----
-
-### Step 6: Preview Deployment Using What-If
-
-```bash
-az deployment group what-if --resource-group rg-arm-demo --template-file azuredeploy.json --parameters @azuredeploy.parameters.json
-```
-
-What-If previews the expected infrastructure changes before deployment.
-
-| Change Type | Description |
+| Configuration | Value |
 |---|---|
-| Create | A new resource will be created |
-| Modify | An existing resource will be updated |
-| Delete | A resource is expected to be deleted |
-| NoChange | No changes are expected |
+| Subscription | Your Azure Subscription |
+| Resource Group | rg-arm-demo |
+| Region | Central India |
+| Storage Account Name | starmdemo12345 |
+| Location | centralindia |
+
+> [!NOTE]
+> Storage Account names must be globally unique and contain
+> only lowercase letters and numbers.
 
 ---
 
-### Step 7: Deploy the ARM Template
+### Step 5: Validate and Deploy
 
-```bash
-az deployment group create --name arm-storage-deployment --resource-group rg-arm-demo --template-file azuredeploy.json --parameters @azuredeploy.parameters.json
-```
-
-Wait until the deployment succeeds.
-
----
-
-### Step 8: Verify the Deployment
-
-List the storage accounts:
-
-```bash
-az storage account list --resource-group rg-arm-demo --output table
-```
-
-Check deployment status:
-
-```bash
-az deployment group show --resource-group rg-arm-demo --name arm-storage-deployment --query properties.provisioningState --output tsv
-```
-
-Expected output:
+Select:
 
 ```text
-Succeeded
+Review + create
 ```
 
-Retrieve deployment outputs:
+Azure validates the template and deployment configuration.
 
-```bash
-az deployment group show --resource-group rg-arm-demo --name arm-storage-deployment --query properties.outputs --output json
-```
+After successful validation, select **Create**.
+
+Wait until the deployment is completed.
 
 ---
 
-### Step 9: Verify Through Azure Portal
+### Step 6: Verify the Storage Account
 
 Navigate to:
 
@@ -693,9 +421,30 @@ Navigate to:
 Azure Portal
     └── Resource Groups
           └── rg-arm-demo
-                ├── Storage Account
-                └── Deployments
-                      └── arm-storage-deployment
+                └── Storage Account
+```
+
+Verify:
+
+- Storage Account name
+- Region
+- Storage redundancy
+- Account type
+- Security configuration
+
+The Storage Account was created using the ARM Template instead
+of manually configuring it through the Storage Account creation page.
+
+---
+
+### Step 7: Verify Deployment History
+
+Navigate to:
+
+```text
+Resource Group
+    └── Deployments
+          └── Select Deployment
 ```
 
 Review:
@@ -703,81 +452,69 @@ Review:
 - Deployment status
 - Deployment operations
 - Input parameters
-- Deployment outputs
-- Created resources
+- Template
+- Outputs
 
----
+Expected output:
 
-### Step 10: Test Idempotency
-
-Execute the same deployment command again.
-
-```bash
-az deployment group create --name arm-storage-deployment --resource-group rg-arm-demo --template-file azuredeploy.json --parameters @azuredeploy.parameters.json
+```text
+storageName: starmdemo12345
 ```
 
-ARM maintains the defined resource configuration instead of
-creating another storage account with a different name.
+---
+
+### Step 8: Test Idempotency
+
+Deploy the same ARM Template again using the same parameters.
+
+Azure updates or maintains the existing resource configuration
+instead of creating another Storage Account.
+
+This behavior is known as idempotency.
 
 ---
 
-### Step 11: Export an Existing ARM Template
-
-Azure allows administrators to export templates from existing resources.
+### Step 9: Export an ARM Template
 
 Navigate to:
 
 ```text
-Azure Portal
-    └── Resource Groups
-          └── rg-arm-demo
-                └── Export template
+Resource Group
+    └── Export template
 ```
 
-Alternatively, use Azure CLI:
+Review the automatically generated ARM Template.
 
-```bash
-az group export --name rg-arm-demo
-```
+Select **Download** to download the template.
 
 Exported templates can be used as a starting point for future
 infrastructure deployments.
 
-Review and modify exported templates before reusing them,
-because some resource configurations may not be fully exported.
+Review exported templates before reusing them.
 
 ---
 
-### Step 12: Clean Up Resources
+### Step 10: Clean Up Resources
 
-```bash
-az group delete --name rg-arm-demo --yes --no-wait
+Navigate to:
+
+```text
+Resource Groups
+    └── rg-arm-demo
+          └── Delete resource group
 ```
 
+Confirm the resource group deletion.
+
 > [!NOTE]
-> ARM Templates and Azure Resource Manager do not have a separate
-> deployment charge. However, the Azure resources created through
-> templates may incur charges.
-
----
-
-## Best Practices
-
-- Use parameters for environment-specific values.
-- Use variables for reusable expressions.
-- Use supported resource API versions.
-- Store templates in Git repositories.
-- Never hardcode credentials or secrets.
-- Validate templates before deployment.
-- Use What-If to review infrastructure changes.
-- Prefer incremental deployment mode.
-- Integrate infrastructure deployments with CI/CD pipelines.
+> ARM Templates do not have a separate deployment charge.
+> Resources created through ARM Templates may incur charges.
 
 ---
 
 ## Key Takeaways
 
-- ARM is the centralized Azure resource management layer.
+- ARM is the centralized Azure resource management service.
 - Resource providers manage specific Azure resource types.
 - ARM Templates use JSON and declarative syntax.
 - Parameters accept deployment inputs.
@@ -785,17 +522,13 @@ az group delete --name rg-arm-demo --yes --no-wait
 - Resources define infrastructure.
 - Outputs return deployment information.
 - Dependencies control resource deployment order.
-- What-If previews infrastructure changes.
 - ARM Templates enable automated and repeatable deployments.
 
 ---
 
 ## References
 
-- [Azure Resource Manager Overview](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview)
-- [Azure Resource Providers](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/resource-providers-and-types)
+- [Azure Resource Manager](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview)
 - [ARM Templates Overview](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/overview)
 - [ARM Template Syntax](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/syntax)
-- [ARM Template Functions](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/template-functions)
-- [ARM Deployment Modes](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes)
-- [ARM Template What-If](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-what-if)
+- [Deploy ARM Templates Using Azure Portal](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-portal)
